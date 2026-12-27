@@ -1,7 +1,7 @@
 # Agent kit: private working files (questions, work log, tasks, plans, state).
 .agent/
-# Runbook stays private until the user decides to publish it.
-docs/runbook.md
+# PRD, design, mockup and runbook: private, in their own git repository inside docs/.
+docs/
 # Secrets never go in the repository. Example files are fine.
 .env
 .env.*
