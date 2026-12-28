@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan-Scheme page mockup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Oxanium:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#1b1730;--panel:#26203f;--raised:#322a50;--line:#443a68;--ink:#ece8f6;--soft:#b3a9cf;--cyan:#84d2dc;--pink:#dd93c3;--yellow:#ecd06a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0f0d1a;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column}
+h2{font:600 19px/1.2 Oxanium,Figtree,sans-serif;margin:0}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:8px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* Mockup controls: not part of the app */
+#controls{background:#fff;color:#1c1c1c;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:14px;color-scheme:light}
+#controls label{display:flex;gap:8px;align-items:center}
+#controls select{height:36px;border:1px solid #999;border-radius:6px;background:#fff;padding:0 8px;font-size:16px}
+
+/* The app */
+#app{container-type:inline-size;position:relative;flex:1;width:100%;margin-inline:auto;background:var(--ground);overflow:hidden auto}
+#app.phone{max-width:412px}
+#page{position:relative;min-height:100%;padding-bottom:190px}
+#scene{position:absolute;inset:auto 0 0;height:230px;width:100%;opacity:.5}
+#bar{position:relative;display:flex;align-items:center;gap:4px;padding:6px 16px;border-bottom:1px solid var(--line)}
+#bar b{font:600 18px/1 Oxanium,sans-serif;margin-left:8px}
+#bar span{margin-left:auto}
+.icon{width:44px;height:44px;display:grid;place-items:center;position:relative;color:var(--soft)}
+.icon:hover{background:var(--raised);color:var(--ink)}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon:disabled{opacity:.35;cursor:default}
+#add{position:absolute;top:20px;right:16px;z-index:1;background:var(--raised);color:var(--cyan);display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;font-weight:600}
+#add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+main.bare{padding-top:80px}#headsup>header{padding-right:124px}
+.count{position:absolute;top:3px;right:2px;background:var(--yellow);color:#241e3b;font-size:13px;line-height:18px;min-width:18px;border-radius:9px;font-weight:600}
+main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:800px){main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;padding:24px}#headsup{grid-column:1/-1}#add{top:24px;right:24px}main.bare{padding-top:84px}.line{font-size:20px}}
+.widget{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px}
+#headsup{background:none;border-color:transparent;padding-block:4px 8px}
+.widget>header{display:flex;align-items:center;gap:4px;min-height:44px}
+.widget>header>.icon{margin-left:auto}
+#headsup h2{color:var(--pink)}
+.line{margin:4px 0;font-size:18px;line-height:1.4}
+#headsup.stale{border-color:var(--yellow);padding-inline:16px}
+.warn{color:var(--yellow);margin:8px 0 0}
+.tabs{display:flex;gap:4px;margin:4px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{height:44px;padding:0 14px;color:var(--soft);border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pink);font-weight:600}
+.day{color:var(--cyan);font-weight:600;margin:14px 0 4px}
+.row{display:flex;gap:12px;align-items:flex-start;border:1px solid transparent;border-radius:8px;padding:2px 8px;margin:2px -8px}
+.row:hover{background:var(--raised)}
+.row>button.open{flex:1;text-align:left;padding:8px 0;min-height:44px}
+.time{display:inline-block;width:112px;color:var(--soft);font-variant-numeric:tabular-nums}
+.small{display:block;font-size:14px;color:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);margin-right:12px}
+.tag::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.holiday{color:var(--soft);padding:6px 0}
+.check{width:44px;height:44px;margin:0 -10px;display:grid;place-items:center;flex:none}
+.check i{width:20px;height:20px;border:2px solid var(--soft);border-radius:5px;display:grid;place-items:center;font:600 14px/1 sans-serif;color:var(--ground)}
+.done .check i{background:var(--cyan);border-color:var(--cyan)}
+.done .title{text-decoration:line-through;color:var(--soft)}
+.late{border-color:var(--yellow);margin-block:6px}
+.late .small{color:var(--yellow)}
+.sub{margin-left:28px}
+.broken{border:1px dashed #8d86a3;opacity:.55;margin-block:6px}
+.later{width:100%;min-height:44px;text-align:left;color:var(--cyan);margin-top:8px}
+.stop{display:flex;align-items:center;gap:12px;background:var(--raised);border-radius:8px;padding:6px 6px 6px 12px;margin-bottom:10px}
+.stop button,.main{margin-left:auto;background:var(--cyan);color:#1b1730;font-weight:600;min-height:44px;padding:0 16px}
+.old{opacity:.4;filter:grayscale(1)}
+.note{background:var(--raised);border-radius:8px;padding:10px 12px;margin:4px 0 10px;font-size:15px}
+.glass{width:44px;height:44px;display:grid;place-items:center}
+.glass svg{width:22px;height:26px;animation:turn 2.4s steps(1) infinite}
+@keyframes turn{0%,60%{transform:none}70%{transform:rotate(45deg)}80%{transform:rotate(90deg)}90%{transform:rotate(180deg)}}
+/* Loaded: the hourglass turns once, becomes a tick and fades */
+.loaded{display:grid;animation:fade 1.4s var(--e) ease-in forwards}
+.loaded svg{grid-area:1/1;animation:none}
+.loaded svg:first-child{animation:leave .35s var(--e) ease-in forwards}
+.loaded .tick{width:24px;height:24px;animation:arrive .35s calc(.3s + var(--e)) ease-out both}
+@keyframes leave{to{transform:rotate(180deg) scale(.3);opacity:0}}
+@keyframes arrive{from{transform:scale(.3);opacity:0}60%{transform:scale(1.2);opacity:1}}
+@keyframes fade{0%,70%{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.glass svg,.loaded .tick{animation:none}.loaded svg:first-child{display:none}}
+.modified{color:#1b1730!important;background:var(--cyan)!important}
+#hello{position:relative;padding:18px 20px;width:min(340px,100%);margin:0 0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#hello::before{content:"";position:absolute;right:14px;top:-9px;width:16px;height:16px;background:var(--panel);border:solid var(--line);border-width:1px 0 0 1px;transform:rotate(45deg)}
+#hello p{margin:4px 0 0;color:var(--soft)}
+.lost #page{filter:blur(7px)}
+#gone{position:absolute;inset:0;display:none;place-content:center;text-align:center;gap:14px;padding:24px}
+.lost #gone{display:grid}
+#gone .main{margin:auto}
+.wait{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);color:var(--ink);font-weight:600;cursor:default}.wait .glass{width:22px;height:26px}
+summary .glass{width:26px;height:26px;margin-left:auto}summary .glass+.small:last-child{margin-left:0}
+dialog{width:min(440px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px 20px}
+dialog::backdrop{background:#0f0d1ab8}
+dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+dialog dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0 0 16px}
+dt{color:var(--soft)}dd{margin:0}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 8px;text-align:left;border-top:1px solid var(--line);border-radius:0}
+.item>:last-child:not(:first-child){margin-left:auto}.item>.quiet+.quiet:last-child{margin-left:0}.item>span:has(+.quiet+.quiet){margin-right:auto}
+button.item:hover{background:var(--raised)}
+.item input{flex:none;width:22px;height:22px;accent-color:var(--cyan)}
+.item .time{width:130px;color-scheme:dark}
+.item .text{width:min(230px,60%);height:40px;margin:4px 0;font:inherit;color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+dialog:focus{outline:0}
+/* Long lists scroll inside the window; its title and buttons stay in sight */
+dialog[open]{display:flex;flex-direction:column;max-height:85vh}
+dialog>header,dialog>.acts{flex:none}
+.body{overflow-y:auto;overscroll-behavior:contain;margin-right:-10px;padding-right:10px}
+summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border:solid var(--cyan);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px}
+details[open]>summary::before{transform:rotate(45deg)}
+summary>.small:last-child{margin-left:auto;text-align:right;flex:none}
+.quiet{border:1px solid var(--line);min-height:44px;padding:0 14px}
+.part{padding:5px 0}.part+.part{border-top:1px solid var(--line)}.part h3{margin:0;font-size:17px}.part .item{border:0;padding:0;min-height:40px}.part .item .small,summary .small{line-height:1.25}
+.group{position:relative}.group .head{margin:0;min-height:44px;display:flex;align-items:center}.group summary{padding-right:66px}
+.group>.all{position:absolute;top:13px;right:0;height:28px;width:54px;border:1px solid var(--line);color:var(--cyan);font-size:14px;font-weight:600}.group>.all:hover{background:var(--raised)}
+.group .item+.item{border-top:1px solid var(--line)}.group .item{padding:5px 0}.group .item input{margin:0 16px 0 0}.group .head,.group summary{font-weight:600}.group summary .small{font-weight:400}
+@media (pointer:coarse){.part .item{min-height:44px}.group>.all{height:44px;top:5px}}
+.part p{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}.acts .main{margin:0}
+</style>
+</head>
+<body>
+<div id="controls">
+  <strong>Mockup controls</strong>
+  <label for="state">Show
+    <select id="state">
+      <option value="normal">All three widgets</option>
+      <option value="empty">Empty page</option>
+      <option value="loading">Loading</option>
+      <option value="failed">Calendar failed to load</option>
+      <option value="broken">One account lost its connection</option>
+      <option value="broken3">3 accounts lost their connection</option>
+      <option value="brokenall">All accounts lost their connection</option>
+      <option value="lost">Server lost for 10 minutes</option>
+    </select></label>
+  <label for="size">Screen
+    <select id="size"><option value="desktop">Desktop</option><option value="phone">Phone</option></select></label>
+  <label for="many">Accounts
+    <select id="many"><option>3</option><option>11</option></select></label>
+  <span>All events and tasks are made up.</span>
+</div>
+
+<div id="app">
+  <div id="page">
+    <svg id="scene" viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98fb4"/><stop offset="1" stop-color="#7d5a9c"/></linearGradient>
+        <clipPath id="sky"><rect width="1200" height="130"/></clipPath>
+      </defs>
+      <g clip-path="url(#sky)"><circle cx="600" cy="130" r="82" fill="url(#sun)"/>
+        <g fill="#1b1730"><rect x="480" y="66" width="240" height="3"/><rect x="480" y="82" width="240" height="5"/><rect x="480" y="98" width="240" height="7"/><rect x="480" y="115" width="240" height="9"/></g></g>
+      <rect y="130" width="1200" height="100" fill="#201a38"/>
+      <g id="grid" stroke="#5a4c86" stroke-width="1"></g>
+    </svg>
+    <div id="bar">
+      <b>Plan-Scheme</b><span></span>
+      <button class="icon" id="admin" aria-label="Admin panel, 3 accounts waiting" title="Admin panel (admins only)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/></svg><span class="count">3</span></button>
+      <button class="icon" id="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="icon" id="refresh" aria-label="Refresh all widgets" title="Refresh all widgets"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 4L20 15M20 20v-5h-5"/></svg></button>
+    </div>
+    <div id="content"></div>
+  </div>
+  <div id="gone"><h2>The connection to Plan-Scheme was lost</h2><button class="main" id="again">Refresh</button></div>
+</div>
+<dialog id="box" tabindex="-1"></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id)
+const NAMES={headsup:'Heads-up',calendar:'Calendar',tasks:'Tasks'}
+// Label: optional name the user gave the account; without one the email shows in the widgets
+const ACCOUNTS=[{email:'you@example.com',label:'Personal'},{email:'family@example.com',label:'Family'},{email:'work@example.com',label:''}]
+const SOURCES={personal:{acc:0,name:'Main calendar',c:'#84d2dc'},family:{acc:1,name:'Main calendar',c:'#dd93c3'},kids:{acc:1,name:'Kids',c:'#7fa8e8',extra:1},work:{acc:2,name:'Main calendar',c:'#a894ea'},hockey:{name:'Hockey',c:'#8fcfa5'}}
+const live=()=>ACCOUNTS.filter(a=>!a.gone)
+const here=s=>SOURCES[s].acc===undefined||!ACCOUNTS[SOURCES[s].acc].gone
+const accName=a=>a.label||a.email
+const srcName=s=>{const x=SOURCES[s];return x.acc===undefined?x.name:accName(ACCOUNTS[x.acc])+(x.extra?' · '+x.name:'')}
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';')
+const HINTS=[
+  {text:'Flight to Halifax tomorrow at 7:00: pack tonight.',from:[]},
+  {text:'You are free until 13:30: a good time to pick up the prescription.',from:['rx']},
+  {text:'Car insurance is overdue, and 14:30 to 18:00 is open.',from:['car']},
+  {text:'The bike brake is stuck: start by looking up which pads fit.',from:['bike']}]
+const EVENTS={
+  today:[['',[
+    {t:'All day',n:'Grandparents visiting',s:['family'],w:'December 26–27',p:'Home'},
+    {t:'10:00–11:00',n:'Swimming lesson',s:['kids','personal'],p:'Community pool'},
+    {t:'13:30–14:30',n:'Lunch with Priya',s:['personal'],p:'Queen Street'},
+    {t:'18:00–19:30',n:'Dinner at Marco’s',s:['family'],p:'Marco’s place'},
+    {t:'22:00–02:00',n:'Server maintenance',s:['work'],w:'December 27, 22:00 – December 28, 02:00',p:''}]]],
+  upcoming:[
+    ['Today, Sunday, December 27',[{t:'13:30–14:30',n:'Lunch with Priya',s:['personal'],p:'Queen Street'},{t:'18:00–19:30',n:'Dinner at Marco’s',s:['family'],p:'Marco’s place'},{t:'22:00–02:00',n:'Server maintenance',s:['work'],p:''}]],
+    ['Monday, December 28',[{t:'07:00–10:05',n:'Flight to Halifax',s:['personal'],p:'Pearson Airport'}]],
+    ['Tuesday, December 29',[{t:'19:00–21:00',n:'Home game',s:['hockey'],p:'City arena',ics:1}]],
+    ['Thursday, December 31',[{h:'New Year’s Eve'}]],
+    ['Friday, January 1',[{h:'New Year’s Day'}]],
+    ['Saturday, January 2',[{t:'11:00–12:00',n:'Skating',s:['family'],p:'City Hall rink'}]]]}
+const TASKS={
+  today:[{id:'car',n:'Renew car insurance',d:'December 22',late:'overdue',s:'personal'},{id:'rx',n:'Pick up the prescription',d:'December 27',s:'personal'},
+    {id:'dinner',n:'Plan New Year’s dinner',d:'December 27',s:'family'},{id:'food',n:'Order the groceries',sub:'dinner',s:'family'},{id:'sam',n:'Invite Sam',sub:'dinner',s:'family'},{id:'plants',n:'Water the plants',d:'December 27',s:'personal'}],
+  upcoming:[{id:'time',n:'Send the timesheet',d:'Tuesday, December 29',s:'work',show:1},{id:'trip',n:'Unpack and do laundry',d:'Sunday, January 3',s:'personal',show:1}],
+  Anytime:[{id:'bike',n:'Fix the bike brake',late:'untouched for 3 weeks',s:'personal'},{id:'pics',n:'Sort the summer photos',late:'untouched for 1 week',s:'family'},{id:'book',n:'Return the library book',s:'personal'}]}
+const LATER=[['Book the summer camp','January 11'],['Change the furnace filter','January 15'],['Renew the passport','February 2'],['File the taxes','April 30']]
+const all=Object.values(TASKS).flat()
+const st={join:new Set(),lost:new Set(),free:['09:00','21:00'],widgets:['headsup','calendar','tasks'],calTab:'today',taskTab:'today',done:new Set(['plants']),hidden:new Set(),busy:new Set(),ok:new Map(),ai:new Set(['calendar','tasks','you@example.com'])}
+const mode=()=>$('state').value
+let popups=[]
+
+const tag=s=>`<span class="tag" style="--c:${SOURCES[s].c}">${esc(srcName(s))}</span>`
+const popup=x=>popups.push(x)-1
+const lost=i=>st.lost.has(i)&&ACCOUNTS[i]&&!ACCOUNTS[i].gone
+const broken=s=>s.every(x=>lost(SOURCES[x].acc))
+const lostNote=()=>{
+  const l=ACCOUNTS.map((a,i)=>i).filter(lost)
+  if(!l.length)return ''
+  const who=l.length===1?esc(accName(ACCOUNTS[l[0]]))+' account':l.length===live().length?'any account':l.length+' accounts'
+  return `<p class="note">Cannot connect to ${who}, please reconnect in the application settings</p>`}
+const tabs=(kind,names,now)=>`<div class="tabs" role="tablist">${names.map(n=>`<button role="tab" aria-selected="${n===now}" data-tab="${kind}:${n}">${n[0].toUpperCase()+n.slice(1)}</button>`).join('')}</div>`
+const hourglass='<span class="glass" title="Loading"><svg viewBox="0 0 22 26" shape-rendering="crispEdges"><path fill="#ece8f6" d="M2 0h18v3H2zM2 23h18v3H2z"/><path fill="#b3a9cf" d="M4 3h14v5l-5 5 5 5v5H4v-5l5-5-5-5z"/><path fill="#1b1730" d="M6 4h10v3l-5 5-5-5z"/><path fill="#1b1730" d="M6 22v-3l5-5 5 5v3z"/><path fill="#dd93c3" d="M8 7h6l-3 3zM10 11h2v6h-2zM7 20h8v2H7z"/></svg></span>'
+// --e: how far the animation already is, so a redraw doesn't start it over
+const loaded=w=>hourglass.replace('class="glass" title="Loading"',`class="glass loaded" title="Loaded" style="--e:${Math.round(st.ok.get(w)-performance.now())}ms"`).replace('</span>','<svg class="tick" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#84d2dc" d="M1 6h2v2H1zM3 8h2v2H3zM5 6h2v2H5zM7 4h2v2H7zM9 2h2v2H9z"/></svg></span>')
+const PLUS='<button id="add"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Widgets</button>'
+
+const eventRow=e=>{
+  if(e.h)return `<div class="holiday">${e.h}</div>`
+  const seen=e.s.filter(s=>here(s)&&!st.hidden.has(s))
+  if(!seen.length)return ''
+  return `<div class="row ${broken(seen)?'broken':''}"><button class="open" data-pop="${popup({...e,s:seen})}"><span class="time">${e.t}</span><span class="title">${e.n}</span><span class="small">${seen.map(tag).join('')}${e.w?e.w:''}</span></button></div>`}
+const taskRow=t=>{
+  const done=st.done.has(t.id),off=broken([t.s]),late=t.late&&!done
+  return `<div class="row ${t.sub?'sub':''} ${done?'done':''} ${off?'broken':late?'late':''}"><button class="check" role="checkbox" aria-checked="${done}" aria-label="${t.n}" data-check="${t.id}" ${off?'disabled':''}><i>${done?'✓':''}</i></button><button class="open" data-pop="${popup({...t,task:1,s:[t.s]})}"><span class="title">${t.n}</span>${late?`<span class="small">${t.late}</span>`:''}${t.show?`<span class="small">${t.d}</span>`:''}${t.sub?'':`<span class="small">${tag(t.s)}</span>`}</button></div>`}
+
+const BODY={
+  headsup(){
+    const stale=HINTS.some(h=>h.from.some(id=>st.done.has(id)))
+    return {cls:stale?'stale':'',html:HINTS.map(h=>`<p class="line">${h.text}</p>`).join('')+(stale?'<p class="warn">Something here has changed. Refresh the page for a new text.</p>':'')}},
+  calendar(){
+    const days=EVENTS[st.calTab].map(([d,l])=>[d,l.map(eventRow).join('')]).filter(x=>x[1])
+    return {html:tabs('cal',['today','upcoming'],st.calTab)+(days.map(([d,l])=>(d?`<div class="day">${d}</div>`:'')+l).join('')||'<p>nothing scheduled</p>'),
+      extra:`<button class="icon ${st.hidden.size?'modified':''}" id="filter" aria-label="Choose calendars" title="Choose calendars"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.500V19l-4-2v-4.500z"/></svg></button>`}},
+  tasks(){
+    return {html:tabs('task',['today','upcoming','Anytime'],st.taskTab)+TASKS[st.taskTab].filter(t=>here(t.s)).map(taskRow).join('')+(st.taskTab==='upcoming'?'<button class="later" id="later">4 tasks due at later dates</button>':'')}}}
+
+const draw=()=>{
+  popups=[]
+  const m=mode(),shown=m==='empty'?[]:['headsup','calendar','tasks'].filter(w=>st.widgets.includes(w))
+  $('app').className=($('size').value==='phone'?'phone ':'')+(m==='lost'?'lost':'')
+  $('page').inert=m==='lost'
+  $('content').innerHTML=shown.length?`<main class="${shown.includes('headsup')?'':'bare'}">`+PLUS+shown.map(w=>{
+    const b=BODY[w](),load=st.busy.has(w)||m==='loading',fail=m==='failed'&&w==='calendar'
+    const brk=w!=='headsup'?lostNote():''
+    return `<section class="widget ${b.cls||''}" id="${w}"><header><h2>${NAMES[w]}</h2>${load?hourglass:st.ok.has(w)?loaded(w):''}${fail?'':b.extra||''}</header>${brk}${fail?'<div class="stop">Last update - 7:12<button data-retry>Refresh</button></div>':''}<div class="${fail?'old':''}">${b.html}</div></section>`}).join('')+'</main>'
+    :'<main class="bare">'+PLUS+'<div id="hello" style="grid-column:1/-1"><h2>No widget is connected yet</h2><p>Click Widgets to add the first one.</p></div></main>'}
+
+const box=$('box')
+const show=(title,html,foot='')=>{box.innerHTML=`<header><h2>${title}</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">${html}</div>${foot}`;if(!box.open)box.showModal();box.focus()}
+const details=x=>show(x.n,`<dl><dt>When</dt><dd>${x.w||(x.task?(x.d?'Due '+x.d:'No due date'):x.t)}</dd><dt>${x.task?'Task list':'Calendar'}</dt><dd>${x.s.map(tag).join('')}</dd>${x.p?`<dt>Where</dt><dd>${x.p}</dd>`:''}<dt>Details</dt><dd>Made-up description for the mockup.</dd></dl><div class="acts">${x.ics?'<span class="small">This feed gives no page to open.</span><button class="quiet" style="opacity:.45" aria-disabled="true">Open</button>':`<button class="main" data-close>Open in Google ${x.task?'Tasks':'Calendar'}</button>`}</div>`)
+const onPage=()=>mode()==='empty'?[]:st.widgets
+const SENT={calendar:'Sends titles, dates and calendar names.',tasks:'Sends titles and dates.'}
+const widgetsBox=()=>show('Widgets',Object.keys(NAMES).map(w=>`<section class="part"><div class="item"><span>${NAMES[w]}</span>${onPage().includes(w)?(w==='headsup'?'<button class="quiet" data-own>Settings</button>':'')+`<button class="quiet" data-remove="${w}">Remove</button>`:`<button class="main" data-add="${w}">Add</button>`}</div></section>`).join(''))
+const accCount=()=>live().filter(a=>st.ai.has(a.email)).length+' of '+live().length+' allowed'
+const aiRow=(id,name,small)=>`<label class="item"><span>${name}${small?`<span class="small">${small}</span>`:''}</span><input type="checkbox" data-ai="${id}" ${st.ai.has(id)?'checked':''}></label>`
+// One button for a whole list: "All" ticks everything, and turns into "None" once everything is ticked
+const aiIds=k=>k==='widgets'?onPage().filter(w=>SENT[w]):live().map(a=>a.email)
+const allBtn=k=>aiIds(k).length>1?`<button class="all" data-all="${k}"></button>`:''
+const allOn=k=>aiIds(k).every(i=>st.ai.has(i))
+const syncAi=()=>{
+  for(const c of box.querySelectorAll('[data-ai]'))c.checked=st.ai.has(c.dataset.ai)
+  for(const c of box.querySelectorAll('[data-all]')){c.textContent=allOn(c.dataset.all)?'None':'All';c.ariaLabel=(allOn(c.dataset.all)?'Untick':'Tick')+' all '+c.dataset.all}
+  if($('accCount'))$('accCount').textContent=accCount()}
+const aiBox=(title='AI usage',foot='')=>{show(title,`<p class="small">The AI may read only what is ticked.${foot?' You can change this later under Settings, AI usage.':''}</p>`+
+  `<section class="part group"><p class="head">Widgets</p>${aiIds('widgets').map(w=>aiRow(w,NAMES[w],SENT[w])).join('')}${allBtn('widgets')}</section>`+
+  `<section class="part group"><details ${live().length<=5?'open':''}><summary>Accounts<span class="small" id="accCount">${accCount()}</span></summary>${live().map(a=>aiRow(a.email,a.email,esc(a.label))).join('')}</details>${allBtn('accounts')}</section>`,foot);syncAi()}
+const ownBox=()=>show('Heads-up settings',`<section class="part"><p>Free time</p><p class="small">Heads-up suggests tasks only between these hours, when you have no events.</p><div class="item"><label for="free0">From</label><input class="text time" type="time" id="free0" data-free="0" value="${st.free[0]}"></div><div class="item"><label for="free1">To</label><input class="text time" type="time" id="free1" data-free="1" value="${st.free[1]}"></div></section>`,'<div class="acts"><button class="quiet" data-widgets>Back to Widgets</button></div>')
+const pick=(name,...l)=>`<label class="item"><span>${name}</span><select class="text">${l.map(x=>`<option>${x}</option>`).join('')}</select></label>`
+const timeBox=()=>show('Time and week',`<section class="part">${pick('First day of the week','Monday','Sunday')}${pick('Clock','24-hour (19:00)','12-hour (7:00 PM)')}${pick('Time zone','Toronto','Halifax','Vancouver')}</section>`)
+const finish=w=>{
+  st.busy.delete(w);st.ok.set(w,performance.now())
+  if(w==='calendar'&&mode()==='failed')$('state').value='normal'
+  draw()
+  setTimeout(()=>{st.ok.delete(w);draw()},1400)}
+const load=()=>{
+  if(mode()==='loading')$('state').value='normal'
+  st.busy=new Set(st.widgets);st.ok.clear();$('refresh').disabled=true;draw()
+  // Heads-up is last: it needs the results of the others
+  const wait={calendar:1300,tasks:1800,headsup:3400}
+  for(const w of st.widgets)setTimeout(()=>finish(w),wait[w])
+  setTimeout(()=>$('refresh').disabled=false,5000)}
+const calCount=l=>l.filter(s=>!st.hidden.has(s)).length+' of '+l.length+' shown'
+const calPart=(key,head,label,pick)=>{
+  const l=Object.keys(SOURCES).filter(pick)
+  return `<details class="part" ${live().length<=5?'open':''}><summary><span>${head}${label?`<span class="small">${esc(label)}</span>`:''}</span><span class="small" data-count="${l}">${calCount(l)}</span></summary>${l.map(s=>`<label class="item"><span class="tag" style="--c:${SOURCES[s].c}">${SOURCES[s].name}</span><input type="checkbox" data-cal="${s}" ${st.hidden.has(s)?'':'checked'}></label>`).join('')}</details>`}
+// Connecting: the button turns into "Connecting" with the hourglass; then the tick shows next to the status
+const WAIT=`<button class="wait" disabled>Connecting ${hourglass}</button>`
+const atAccounts=()=>box.open&&box.querySelector('h2').textContent==='Connected accounts'
+const join=(key,done)=>{
+  st.join.add(key);accountsBox()
+  setTimeout(()=>{st.join.delete(key);const i=done();st.ok.set('acc'+i,performance.now());draw();if(atAccounts())accountsBox()
+    setTimeout(()=>{st.ok.delete('acc'+i);if(atAccounts())accountsBox()},1400)},2000)}
+const accountsBox=()=>show('Connected accounts',ACCOUNTS.map((a,i)=>a.gone?'':`<details class="part" ${lost(i)?'open':''}><summary><span>${a.email}<span class="small">${esc(a.label)}</span></span>${st.ok.has('acc'+i)?loaded('acc'+i):''}<span class="small" ${lost(i)?'style="color:var(--yellow)"':''}>${lost(i)?'Connection lost':i?'Connected':'Your account'}</span></summary><label class="item"><span>Label</span><input class="text" id="label${i}" data-label="${i}" value="${esc(a.label)}" placeholder="None: the email shows"></label><div class="acts">${st.join.has(i)?WAIT:lost(i)?`<button class="main" data-again="${i}">Connect again</button>`:''}<button class="quiet" data-leave="${i}">${i?'Disconnect':'Remove access'}</button></div></details>`).join(''),`<div class="acts"><span class="small" style="margin:auto auto auto 0">${live().length-1} of 10 connected</span>${st.join.has('more')?WAIT:'<button class="main" data-more>Connect another account</button>'}</div>`)
+const leaveBox=i=>show((i?'Disconnect ':'Remove access to ')+ACCOUNTS[i].email+'?',`<p>Its events and tasks are deleted from Plan-Scheme. Nothing changes in Google itself.${i?'':' You stay signed in. Other people who connected this account lose it too.'}</p>`,`<div class="acts"><button class="quiet" data-open="accounts">Cancel</button><button class="main" data-left="${i}">${i?'Disconnect':'Remove access'}</button></div>`)
+const connect=()=>{
+  if(live().length>10)return show('Connect another account','<p>You have connected 10 accounts, the most possible. Disconnect one first.</p>')
+  join('more',()=>{
+    const i=ACCOUNTS.length,a={email:`new${i}@example.com`,label:''};SOURCES['new'+i]={acc:i,name:'Main calendar',c:'#b3a9cf'};ACCOUNTS.push(a)
+    if(onPage().includes('headsup')&&atAccounts())show('May the AI read this account?',`<p class="small">${a.email} is now connected.</p>`+aiRow(a.email,a.email,'Used by Heads-up'),'<div class="acts"><button class="main" data-open="accounts">Done</button></div>')
+    return i})}
+const flip=id=>{st.done.has(id)?st.done.delete(id):st.done.add(id);draw()}
+
+$('settings').onclick=()=>show('Settings','<button class="item" data-open="ai"><span>AI usage</span></button><button class="item" data-open="accounts"><span>Connected accounts</span></button><button class="item" data-open="time"><span>Time and week</span></button>'+`<label class="item"><span>Help improve Plan-Scheme<span class="small">The admin may read your Heads-up texts and the titles and dates they came from. Kept for 1 year.</span></span><input type="checkbox" data-help ${st.help?'checked':''}></label><button class="item" data-close><span>Sign out everywhere</span></button>`)
+$('admin').onclick=()=>show('Admin panel','<p>3 accounts are waiting for approval. The panel gets its own design later.</p>')
+$('refresh').onclick=load
+$('again').onclick=()=>{$('state').value='normal';load()}
+$('content').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return
+  const d=b.dataset
+  if(d.tab){const [k,n]=d.tab.split(':');st[k==='cal'?'calTab':'taskTab']=n;draw()}
+  else if(d.check){
+    const open=all.filter(t=>t.sub===d.check&&!st.done.has(t.id))
+    if(open.length&&!st.done.has(d.check))show('Complete the subtasks too?',`<p>${open.length} ${open.length>1?'subtasks are':'subtask is'} still open. Complete them too?</p><div class="acts"><button class="quiet" data-only="${d.check}">Only the main task</button><button class="main" data-both="${d.check}">Complete all</button></div>`)
+    else flip(d.check)}
+  else if(d.pop)details(popups[d.pop])
+  else if(b.id==='add')widgetsBox()
+  else if('retry' in d)load()
+  else if(b.id==='filter')show('Calendars',ACCOUNTS.map((a,i)=>a.gone?'':calPart(i,a.email,a.label,s=>SOURCES[s].acc===i)).join('')+calPart('ics','ICS feeds','',s=>SOURCES[s].acc===undefined))
+  else if(b.id==='later')show('Due at later dates',LATER.map(([n,d])=>`<div class="item"><span>${n}</span><span class="small">${d}</span></div>`).join(''))}
+box.onclick=e=>{
+  if(e.target===box)return box.close()
+  const b=e.target.closest('button');if(!b)return
+  const d=b.dataset
+  if(d.leave)return leaveBox(+d.leave)
+  if(d.left){ACCOUNTS[d.left].gone=true;draw();return accountsBox()}
+  if('own' in d)return ownBox()
+  if('widgets' in d)return widgetsBox()
+  if(d.all){const off=allOn(d.all);for(const i of aiIds(d.all))off?st.ai.delete(i):st.ai.add(i);syncAi();return draw()}
+  if('again' in d){const i=+d.again;return join(i,()=>{st.lost.delete(i);return i})}
+  if('more' in d)return connect()
+  if(d.open)return {time:timeBox,ai:aiBox,accounts:accountsBox}[d.open]()
+  if(d.add==='headsup'&&!('agreed' in d)){if(mode()==='empty')st.ai.clear();return aiBox('What may the AI read?','<div class="acts"><button class="quiet" data-close>Cancel</button><button class="main" data-add="headsup" data-agreed>Add Heads-up</button></div>')}
+  if(d.add){if(mode()==='empty'){st.widgets=[];$('state').value='normal'}st.widgets.push(d.add)}
+  if(d.remove)st.widgets=st.widgets.filter(w=>w!==d.remove)
+  if(d.both)all.filter(t=>t.sub===d.both).forEach(t=>st.done.add(t.id))
+  if(d.both||d.only)st.done.add(d.both||d.only)
+  if('agreed' in d||'close' in d||d.both||d.only){box.close();draw()}
+  else if(d.add||d.remove){draw();widgetsBox()}}
+box.onchange=e=>{
+  const {cal,ai,label,free}=e.target.dataset,on=e.target.checked
+  if(free)st.free[free]=e.target.value
+  if('help' in e.target.dataset)st.help=on
+  if(label)ACCOUNTS[label].label=e.target.value.trim()
+  if(cal){on?st.hidden.delete(cal):st.hidden.add(cal);for(const c of box.querySelectorAll('[data-count]'))c.textContent=calCount(c.dataset.count.split(','))}
+  if(ai)on?st.ai.add(ai):st.ai.delete(ai)
+  if(ai)syncAi()
+  draw()}
+$('many').onchange=()=>{
+  for(let i=3;i<11;i++){const id='more'+i;if($('many').value==='11'){ACCOUNTS[i]={email:`account${i+1}@example.com`,label:''};SOURCES[id]={acc:i,name:'Main calendar',c:'#b3a9cf'}}else delete SOURCES[id]}
+  if($('many').value==='3')ACCOUNTS.length=3
+  draw()}
+for(const id of['state','size'])$(id).onchange=()=>{if(id==='state'){if(mode()==='broken3'&&live().length<4){$('many').value='11';$('many').onchange()}st.lost=new Set({broken:[1],broken3:[1,2,3],brokenall:ACCOUNTS.map((a,i)=>i)}[mode()]||[])}if(id==='state'&&mode()!=='empty'&&!st.widgets.length)st.widgets=Object.keys(NAMES);draw()}
+$('grid').innerHTML=[130,137,148,164,188,220].map(y=>`<path d="M0 ${y}H1200"/>`).join('')+Array.from({length:25},(_,i)=>`<path d="M${600+(i-12)*28} 130L${600+(i-12)*130} 230"/>`).join('')
+draw()
+}
+</script>
+</body>
+</html>
