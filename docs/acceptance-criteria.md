@@ -1,7 +1,7 @@
 # Acceptance criteria: Plan-Scheme
 
 How we know that each requirement in the [PRD](prd.md) works.
-281 tests, each named after its requirement: R-14.2 is the second test of R-14. Tests about time use
+282 tests, each named after its requirement: R-14.2 is the second test of R-14. Tests about time use
 a fake clock, and tests about sources and the AI use fake ones, unless a test says otherwise.
 
 ## Sign-in, roles and new accounts
@@ -157,7 +157,7 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-46.13 Given a working and a broken account, then the settings show the status of each, and only the
   broken one has "Connect again".
 - R-46.14 Given a user back from the sign-in at Google, while the account connects, then its button reads
-  "Connecting" with the hourglass and can't be pressed; after success the success animation shows
+  "Connecting" with the paw prints and can't be pressed; after success the success animation shows
   next to the account's status, and after a failure the button is back with a message why.
 
 ### R-47 Disconnecting
@@ -306,8 +306,8 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 ## Tasks
 
 ### R-14 Tabs
-- R-14.1 Given a task due today, then it is in "today", without a yellow frame.
-- R-14.2 Given a task due yesterday or a year ago, then it is in "today" with a yellow frame and the
+- R-14.1 Given a task due today, then it is in "today", without a yellow background.
+- R-14.2 Given a task due yesterday or a year ago, then it is in "today" with a yellow background and the
   word "overdue".
 - R-14.3 Given a task due today, when midnight passes and the page loads, then it is overdue.
 - R-14.4 Given a task due in the rest of this week or next week, then it is in "upcoming".
@@ -353,7 +353,7 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 
 ### R-53 Forgotten tasks
 - R-53.1 Given an "Anytime" task last changed 7 days ago, then it is not marked; at 8 days it has a
-  yellow frame and "untouched for 1 week".
+  yellow background and "untouched for 1 week".
 - R-53.2 Given several forgotten tasks, then the longest untouched is on top and all are above the
   other tasks.
 - R-53.3 Given a forgotten task that is changed in Google, when the app next loads, then it is no
@@ -414,7 +414,7 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 ### R-61 Sources
 - R-61.1 Given a text, then every line has at least one event or task recorded as its source.
 - R-61.2 Given a line built from a task, when that task is removed, changed or checked off, then
-  Heads-up has a yellow frame and a warning that asks to refresh.
+  Heads-up has a pale yellow background and a warning that asks to refresh.
 - R-61.3 Given that warning, when the user refreshes, then a new text
   is written without the removed task, and the warning is gone.
 - R-61.4 Given a removed task that no line was built from, then no warning shows.
@@ -482,14 +482,17 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-21.1 Given Google does not answer, when the user opens the page, then the saved data shows at once.
 
 ### R-22 Loading and failing
-- R-22.1 Given a widget that is loading, then an hourglass shows next to its name and its data stays
+- R-22.1 Given a widget that is loading, then the paw prints show next to its name and its data stays
   readable.
 - R-22.2 Given a load that fails, then the data is greyed out under "Last update - 7:12", with the time
   of the last good load and a Refresh button.
 - R-22.3 Given a load that takes longer than 3 seconds, then the same shows; when the data still
   arrives, the bar and the grey are gone.
-- R-22.5 Given a load that succeeds, then the hourglass ends in a short animation and is gone within 2
-  seconds; given one that fails, then that animation does not play.
+- R-22.5 Given a load that succeeds, then the happy cat face takes the place of the paw prints and is
+  gone within 2 seconds; given one that fails, then the cat face does not show.
+- R-22.6 Given a device with "Reduce motion" turned on, when a widget loads, then the three paw prints
+  show without moving and the cat over Heads-up stays still; when the load succeeds, the happy cat face
+  still shows and goes.
 - R-22.4 Given a user with the 12-hour clock, then the time in the bar follows it.
 
 ### R-20 Open page

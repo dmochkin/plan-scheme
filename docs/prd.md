@@ -122,7 +122,7 @@ numbers are not in order. The dropped ones are listed at the end of this section
     Filters and settings always show the email address, with the label below it.
   - Settings show for each account whether its connection works, with "Connect again" when it is
     broken, and how to disconnect it.
-  - While an account connects, its button reads "Connecting" with the hourglass of R-22.
+  - While an account connects, its button reads "Connecting" with the loading sign of R-22.
   - Several users can connect the same account. Each has their own connection.
   - If a connected account also signs in as itself, it becomes a normal new account (R-01) that
     inherits nothing. Accounts are never linked or merged automatically.
@@ -190,8 +190,8 @@ numbers are not in order. The dropped ones are listed at the end of this section
 
 ### Tasks widget
 - R-14: The widget has three tabs: "today" (due today, plus all overdue tasks), "upcoming" (the
-  same period as R-09) and "Anytime" (no due date). An overdue task has a yellow frame and the
-  word "overdue", from the day after its due date and at any age. When tasks are due after the
+  same period as R-09) and "Anytime" (no due date). An overdue task has a yellow background and
+  the word "overdue", from the day after its due date and at any age. When tasks are due after the
   upcoming period, "upcoming" has a row such as "4 tasks due at later dates"; clicking it opens
   a popup with the list.
 - R-59: Subtasks show indented under their main task, each with its own checkbox. A subtask with
@@ -206,7 +206,7 @@ numbers are not in order. The dropped ones are listed at the end of this section
   the task stays active and a small notice says so and names the task. If an account's
   connection is lost, its tasks cannot be checked off.
 - R-53: Forgotten tasks: in the "Anytime" tab, an open task not changed for more than 1 week,
-  going by Google's last-changed date, has a yellow frame like an overdue task, with small text
+  going by Google's last-changed date, has a yellow background like an overdue task, with small text
   such as "untouched for 3 weeks". Forgotten tasks come first, longest untouched on top. Tasks
   with a due date are never marked forgotten.
 
@@ -240,8 +240,8 @@ numbers are not in order. The dropped ones are listed at the end of this section
   writing, it waits until every load has succeeded, failed or timed out, and uses the last saved
   data for the failed ones.
 - R-61: Each line of the text keeps a record of the events and tasks it was built from. If one
-  of them is removed, changed or checked off after the text was written, Heads-up gets a yellow
-  frame and a warning that the text is out of date, asking to refresh the page.
+  of them is removed, changed or checked off after the text was written, Heads-up gets a pale
+  yellow background and a warning that the text is out of date, asking to refresh the page.
 - R-62: Every line must be built from events or tasks that were sent to the AI. Each item is
   sent with a number, the AI names the numbers behind each line, and a line without a valid
   number is dropped. Titles that try to give the AI instructions are filtered out before
@@ -268,9 +268,10 @@ numbers are not in order. The dropped ones are listed at the end of this section
   - Both start again when Google's quota does, at midnight Pacific time.
 - R-21: The page shows the last saved data at once, from the app's own database, and never waits
   for Google or an ICS feed.
-- R-22: While a widget loads, a small hourglass in the style of Windows 98 sits next to its name.
-  When the load succeeds, a short animation shows it and then disappears. Both also show on the
-  hourly load.
+- R-22: While a widget loads, three small paw prints appear one after another next to its name.
+  When the load succeeds, a happy cat face takes their place for a moment and then
+  disappears. Both also show on the hourly load. When "Reduce motion" is turned on in the settings of
+  someone's device, the paw prints and the cat stay still.
   If the load fails or takes longer than 3,000 ms, the saved data is greyed out under a bar that
   reads "Last update - 7:12" with a Refresh button. When new data arrives, the bar goes.
 - R-20: An open page updates itself when new data arrives.
@@ -358,7 +359,7 @@ subscribed users), R-42 (public demo, replaced by R-55 and R-56) and R-44 (cross
 events).
 
 ## Acceptance criteria
-Every requirement has tests that say when it works, 281 in total. They are in
+Every requirement has tests that say when it works, 282 in total. They are in
 [acceptance-criteria.md](acceptance-criteria.md).
 
 ## Later (not in this release)

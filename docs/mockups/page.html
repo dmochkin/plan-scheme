@@ -6,10 +6,10 @@
 <title>Plan-Scheme page mockup</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Oxanium:wght@500;600&display=swap">
 <style>
-:root{color-scheme:dark;--ground:#1b1730;--panel:#26203f;--raised:#322a50;--line:#443a68;--ink:#ece8f6;--soft:#b3a9cf;--cyan:#84d2dc;--pink:#dd93c3;--yellow:#ecd06a}
+:root{color-scheme:light;--ground:#bcd8e8;--panel:#fffefb;--raised:#e6f1f6;--line:#c3d3de;--ink:#2e2a45;--soft:#5d5a75;--cyan:#1d6f79;--pink:#d9577f;--yellow:#855400;--mark:#ffdc6b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#0f0d1a;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column}
+body{margin:0;background:#8fb4c9;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column}
 h2{font:600 19px/1.2 Oxanium,Figtree,sans-serif;margin:0}
 button,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;border-radius:8px}
@@ -35,7 +35,7 @@ button{cursor:pointer;background:none;border:0;border-radius:8px}
 #add{position:absolute;top:20px;right:16px;z-index:1;background:var(--raised);color:var(--cyan);display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;font-weight:600}
 #add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 main.bare{padding-top:80px}#headsup>header{padding-right:124px}
-.count{position:absolute;top:3px;right:2px;background:var(--yellow);color:#241e3b;font-size:13px;line-height:18px;min-width:18px;border-radius:9px;font-weight:600}
+.count{position:absolute;top:3px;right:2px;background:var(--mark);color:var(--ink);font-size:13px;line-height:18px;min-width:18px;border-radius:9px;font-weight:600}
 main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @container (min-width:800px){main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;padding:24px}#headsup{grid-column:1/-1}#add{top:24px;right:24px}main.bare{padding-top:84px}.line{font-size:20px}}
 .widget{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px}
@@ -44,7 +44,7 @@ main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:gr
 .widget>header>.icon{margin-left:auto}
 #headsup h2{color:var(--pink)}
 .line{margin:4px 0;font-size:18px;line-height:1.4}
-#headsup.stale{border-color:var(--yellow);padding-inline:16px}
+#headsup.stale{border-color:var(--yellow)}
 .warn{color:var(--yellow);margin:8px 0 0}
 .tabs{display:flex;gap:4px;margin:4px 0 12px;border-bottom:1px solid var(--line)}
 .tabs button{height:44px;padding:0 14px;color:var(--soft);border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
@@ -59,7 +59,7 @@ main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:gr
 .tag::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
 .holiday{color:var(--soft);padding:6px 0}
 .check{width:44px;height:44px;margin:0 -10px;display:grid;place-items:center;flex:none}
-.check i{width:20px;height:20px;border:2px solid var(--soft);border-radius:5px;display:grid;place-items:center;font:600 14px/1 sans-serif;color:var(--ground)}
+.check i{width:20px;height:20px;border:2px solid var(--soft);border-radius:6px;display:grid;place-items:center;font:600 14px/1 sans-serif;color:#fff}
 .done .check i{background:var(--cyan);border-color:var(--cyan)}
 .done .title{text-decoration:line-through;color:var(--soft)}
 .late{border-color:var(--yellow);margin-block:6px}
@@ -68,13 +68,12 @@ main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:gr
 .broken{border:1px dashed #8d86a3;opacity:.55;margin-block:6px}
 .later{width:100%;min-height:44px;text-align:left;color:var(--cyan);margin-top:8px}
 .stop{display:flex;align-items:center;gap:12px;background:var(--raised);border-radius:8px;padding:6px 6px 6px 12px;margin-bottom:10px}
-.stop button,.main{margin-left:auto;background:var(--cyan);color:#1b1730;font-weight:600;min-height:44px;padding:0 16px}
+.stop button,.main{margin-left:auto;background:var(--cyan);color:#fff;font-weight:600;min-height:44px;padding:0 16px}
 .old{opacity:.4;filter:grayscale(1)}
 .note{background:var(--raised);border-radius:8px;padding:10px 12px;margin:4px 0 10px;font-size:15px}
 .glass{width:44px;height:44px;display:grid;place-items:center}
-.glass svg{width:22px;height:26px;animation:turn 2.4s steps(1) infinite}
-@keyframes turn{0%,60%{transform:none}70%{transform:rotate(45deg)}80%{transform:rotate(90deg)}90%{transform:rotate(180deg)}}
-/* Loaded: the hourglass turns once, becomes a tick and fades */
+.glass svg{width:22px;height:26px;}
+/* Loaded: the paw prints fade and a happy cat takes their place */
 .loaded{display:grid;animation:fade 1.4s var(--e) ease-in forwards}
 .loaded svg{grid-area:1/1;animation:none}
 .loaded svg:first-child{animation:leave .35s var(--e) ease-in forwards}
@@ -83,7 +82,7 @@ main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:gr
 @keyframes arrive{from{transform:scale(.3);opacity:0}60%{transform:scale(1.2);opacity:1}}
 @keyframes fade{0%,70%{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.glass svg,.loaded .tick{animation:none}.loaded svg:first-child{display:none}}
-.modified{color:#1b1730!important;background:var(--cyan)!important}
+.modified{color:#fff!important;background:var(--cyan)!important}
 #hello{position:relative;padding:18px 20px;width:min(340px,100%);margin:0 0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 #hello::before{content:"";position:absolute;right:14px;top:-9px;width:16px;height:16px;background:var(--panel);border:solid var(--line);border-width:1px 0 0 1px;transform:rotate(45deg)}
 #hello p{margin:4px 0 0;color:var(--soft)}
@@ -94,7 +93,7 @@ main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:gr
 .wait{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);color:var(--ink);font-weight:600;cursor:default}.wait .glass{width:22px;height:26px}
 summary .glass{width:26px;height:26px;margin-left:auto}summary .glass+.small:last-child{margin-left:0}
 dialog{width:min(440px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px 20px}
-dialog::backdrop{background:#0f0d1ab8}
+dialog::backdrop{background:#2e2a4599}
 dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 dialog dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0 0 16px}
 dt{color:var(--soft)}dd{margin:0}
@@ -102,8 +101,8 @@ dt{color:var(--soft)}dd{margin:0}
 .item>:last-child:not(:first-child){margin-left:auto}.item>.quiet+.quiet:last-child{margin-left:0}.item>span:has(+.quiet+.quiet){margin-right:auto}
 button.item:hover{background:var(--raised)}
 .item input{flex:none;width:22px;height:22px;accent-color:var(--cyan)}
-.item .time{width:130px;color-scheme:dark}
-.item .text{width:min(230px,60%);height:40px;margin:4px 0;font:inherit;color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+.item .time{width:130px}
+.item .text{width:min(230px,60%);height:40px;margin:4px 0;font:inherit;color:var(--ink);background:#fff;border:1px solid #8b94a8;border-radius:6px;padding:0 10px}
 dialog:focus{outline:0}
 /* Long lists scroll inside the window; its title and buttons stay in sight */
 dialog[open]{display:flex;flex-direction:column;max-height:85vh}
@@ -122,6 +121,50 @@ summary>.small:last-child{margin-left:auto;text-align:right;flex:none}
 @media (pointer:coarse){.part .item{min-height:44px}.group>.all{height:44px;top:5px}}
 .part p{margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}.acts .main{margin:0}
+
+/* Paper on a blue wall, drawn with ink outlines */
+.widget,dialog{border:2px solid var(--ink)}.widget{border-radius:16px}
+#bar{border-bottom:2px solid var(--ink);background:var(--panel)}
+#bar b{display:flex;align-items:center;gap:8px}#bar b svg{width:28px;height:26px}
+#add{background:var(--panel);border:2px solid var(--ink);color:var(--ink)}#add:hover{background:var(--raised)}
+.late{background:var(--mark);border-color:transparent}.late:hover{background:#ffd34a}.late .small{color:var(--ink);font-weight:600}.late .tag{color:var(--ink)}.late .check i{border-color:var(--ink)}
+.broken{border-color:#5d5a75;opacity:.65}
+#scene{opacity:1;height:200px}#page{padding-bottom:200px}
+/* The notebook the cat writes in */
+.paper{position:relative;padding:8px 16px 14px 44px!important;border:2px solid var(--ink)!important;border-radius:6px 16px 16px 6px!important;
+  background:radial-gradient(circle at 14px 16px,var(--ground) 0 4px,var(--ink) 4.5px 5.500px,transparent 6px) 0 0/28px 32px repeat-y,
+  linear-gradient(90deg,transparent 33px,#f0a9bd 33px 34.500px,transparent 35px),
+  repeating-linear-gradient(transparent 0 31px,#cfe0ea 31px 32px) 0 -4px,var(--panel)!important}
+#headsup.paper{margin-top:88px}
+#headsup.paper>header{padding-right:0;min-height:52px}
+#headsup h2{color:var(--ink);font-size:22px}
+.paper .line,.paper p{margin:0;line-height:32px}
+#headsup.stale{background-color:#fff6d6!important}
+.warn{font-weight:600}
+.old{opacity:.5}
+.cat{position:absolute;right:112px;top:-89px;width:187px;height:166px;pointer-events:none;overflow:visible}
+#hello.paper{width:min(460px,100%);margin:48px auto 0 0}#hello::before{display:none}#hello h2{line-height:32px;padding-top:44px}
+#hello .cat{right:auto;left:96px}
+@container (min-width:800px){.cat{right:190px;top:-122px;width:260px;height:230px}#headsup.paper{margin-top:104px;padding-left:60px!important;padding-bottom:18px!important}#hello.paper{margin-top:48px}#hello .cat{left:150px}#hello h2{padding-top:72px}}
+.tail{transform-origin:226px 122px;animation:sway 5s ease-in-out infinite}
+.lids{transform-box:fill-box;transform-origin:50% 0;animation:blink 6s infinite}
+.busy .arm{animation:write .5s ease-in-out infinite alternate}
+.busy .ink{stroke-dasharray:100;animation:ink 2s linear infinite}
+@keyframes sway{50%{transform:rotate(9deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(2.300)}}
+@keyframes write{from{transform:translate(-5px,1px)}to{transform:translate(3px,-2px)}}
+@keyframes ink{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#gone>div{display:grid;gap:14px;padding:22px 26px;background:var(--panel);border:2px solid var(--ink);border-radius:16px}
+@media(prefers-reduced-motion:reduce){.cat *{animation:none!important}}
+.glass{width:62px}.glass svg.paws{width:54px;height:30px;animation:none}.wait .glass{width:46px;height:26px}.wait .glass svg.paws{width:46px;height:26px}summary .glass{width:54px;height:30px}
+.paws g{opacity:.12}.p1{animation:paw1 2s infinite}.p2{animation:paw2 2s infinite}.p3{animation:paw3 2s infinite}
+@keyframes paw1{0%{opacity:.12}8%,80%{opacity:1}95%,100%{opacity:.12}}
+@keyframes paw2{0%,25%{opacity:.12}33%,80%{opacity:1}95%,100%{opacity:.12}}
+@keyframes paw3{0%,50%{opacity:.12}58%,80%{opacity:1}95%,100%{opacity:.12}}
+.loaded .paws g{animation:none;opacity:1}.loaded svg.paws{animation:walked .35s var(--e) ease-in forwards}.loaded .tick{width:30px;height:28px;place-self:center}
+@container (max-width:799px){.paper .glass{width:48px;transform:translateY(-8px)}.paper .glass svg.paws{width:44px;height:25px}}
+@keyframes walked{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.paws g{animation:none!important;opacity:1}.loaded .paws{display:none}}
 </style>
 </head>
 <body>
@@ -147,25 +190,27 @@ summary>.small:last-child{margin-left:auto;text-align:right;flex:none}
 
 <div id="app">
   <div id="page">
-    <svg id="scene" viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98fb4"/><stop offset="1" stop-color="#7d5a9c"/></linearGradient>
-        <clipPath id="sky"><rect width="1200" height="130"/></clipPath>
-      </defs>
-      <g clip-path="url(#sky)"><circle cx="600" cy="130" r="82" fill="url(#sun)"/>
-        <g fill="#1b1730"><rect x="480" y="66" width="240" height="3"/><rect x="480" y="82" width="240" height="5"/><rect x="480" y="98" width="240" height="7"/><rect x="480" y="115" width="240" height="9"/></g></g>
-      <rect y="130" width="1200" height="100" fill="#201a38"/>
-      <g id="grid" stroke="#5a4c86" stroke-width="1"></g>
+    <svg id="scene" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect y="150" width="1200" height="50" fill="#8fb4c9"/><path d="M0 150h1200" stroke="#2e2a45" stroke-width="2"/>
+      <g stroke="#2e2a45" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M520 150c-14-52 24-84 74-84 54 0 88 34 82 84z" fill="#eb9a5f"/>
+        <path d="M588 68c6 10 6 18 2 27M612 69c4 10 4 18-1 27M636 78c2 9 0 16-6 23" fill="none" stroke="#b9642f" stroke-width="5"/>
+        <path d="M672 138c14 14-10 20-40 16-30-3-60-4-88-1" fill="none" stroke="#2e2a45" stroke-width="19"/><path d="M672 138c14 14-10 20-40 16-30-3-60-4-88-1" fill="none" stroke="#eb9a5f" stroke-width="14"/>
+        <path d="M500 118l-3-27 21 11c9-4 20-4 29 0l20-12-1 28c7 20-8 36-33 36s-41-15-33-36z" fill="#eb9a5f"/>
+        <path d="M511 126q6 6 12 0M541 126q6 6 12 0" fill="none"/><path d="M529 134h6l-3 4z" fill="#d9577f" stroke-width="1.500"/><path d="M532 138q-4 6-9 3M532 138q4 6 9 3" fill="none" stroke-width="2"/>
+        <circle cx="762" cy="130" r="22" fill="#e58aa5"/><path d="M744 120q18-10 34 4M742 132q20-8 40 6M752 148q2-24 18-37M782 142c30 16 50 2 74 9" fill="none" stroke-width="2"/>
+      </g>
+      <g font-family="Oxanium,sans-serif" font-weight="600" fill="#2e2a45"><text x="556" y="84" font-size="16" transform="translate(-70 0)">z</text><text x="472" y="62" font-size="22">z</text></g>
     </svg>
     <div id="bar">
-      <b>Plan-Scheme</b><span></span>
+      <b><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M3 13L2 2l8 4c3-1 5-1 8 0l8-4-1 11c1 7-4 11-11 11S2 20 3 13z" fill="#2e2a45"/></svg>Plan-Scheme</b><span></span>
       <button class="icon" id="admin" aria-label="Admin panel, 3 accounts waiting" title="Admin panel (admins only)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/></svg><span class="count">3</span></button>
       <button class="icon" id="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <button class="icon" id="refresh" aria-label="Refresh all widgets" title="Refresh all widgets"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 4L20 15M20 20v-5h-5"/></svg></button>
     </div>
     <div id="content"></div>
   </div>
-  <div id="gone"><h2>The connection to Plan-Scheme was lost</h2><button class="main" id="again">Refresh</button></div>
+  <div id="gone"><div><h2>The connection to Plan-Scheme was lost</h2><button class="main" id="again">Refresh</button></div></div>
 </div>
 <dialog id="box" tabindex="-1"></dialog>
 
@@ -221,9 +266,9 @@ const lostNote=()=>{
   const who=l.length===1?esc(accName(ACCOUNTS[l[0]]))+' account':l.length===live().length?'any account':l.length+' accounts'
   return `<p class="note">Cannot connect to ${who}, please reconnect in the application settings</p>`}
 const tabs=(kind,names,now)=>`<div class="tabs" role="tablist">${names.map(n=>`<button role="tab" aria-selected="${n===now}" data-tab="${kind}:${n}">${n[0].toUpperCase()+n.slice(1)}</button>`).join('')}</div>`
-const hourglass='<span class="glass" title="Loading"><svg viewBox="0 0 22 26" shape-rendering="crispEdges"><path fill="#ece8f6" d="M2 0h18v3H2zM2 23h18v3H2z"/><path fill="#b3a9cf" d="M4 3h14v5l-5 5 5 5v5H4v-5l5-5-5-5z"/><path fill="#1b1730" d="M6 4h10v3l-5 5-5-5z"/><path fill="#1b1730" d="M6 22v-3l5-5 5 5v3z"/><path fill="#dd93c3" d="M8 7h6l-3 3zM10 11h2v6h-2zM7 20h8v2H7z"/></svg></span>'
+const pawPrints='<span class="glass" title="Loading"><svg class="paws" viewBox="0 0 54 30" fill="#1d6f79"><g class="p1" transform="translate(8 8) rotate(90)"><ellipse cy="2.6" rx="4" ry="3.300"/><ellipse cx="-5" cy="-1.200" rx="1.500" ry="2"/><ellipse cx="-1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="5" cy="-1.200" rx="1.500" ry="2"/></g><g class="p2" transform="translate(27 21) rotate(90)"><ellipse cy="2.6" rx="4" ry="3.300"/><ellipse cx="-5" cy="-1.200" rx="1.500" ry="2"/><ellipse cx="-1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="5" cy="-1.200" rx="1.500" ry="2"/></g><g class="p3" transform="translate(46 8) rotate(90)"><ellipse cy="2.6" rx="4" ry="3.300"/><ellipse cx="-5" cy="-1.200" rx="1.500" ry="2"/><ellipse cx="-1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="5" cy="-1.200" rx="1.500" ry="2"/></g></svg></span>'
 // --e: how far the animation already is, so a redraw doesn't start it over
-const loaded=w=>hourglass.replace('class="glass" title="Loading"',`class="glass loaded" title="Loaded" style="--e:${Math.round(st.ok.get(w)-performance.now())}ms"`).replace('</span>','<svg class="tick" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#84d2dc" d="M1 6h2v2H1zM3 8h2v2H3zM5 6h2v2H5zM7 4h2v2H7zM9 2h2v2H9z"/></svg></span>')
+const loaded=w=>pawPrints.replace('class="glass" title="Loading"',`class="glass loaded" title="Loaded" style="--e:${Math.round(st.ok.get(w)-performance.now())}ms"`).replace('</span>','<svg class="tick" viewBox="0 0 28 26"><path d="M3 13L2 2l8 4c3-1 5-1 8 0l8-4-1 11c1 7-4 11-11 11S2 20 3 13z" fill="#2e2a45"/><path d="M6.500 13.500q2.500-4 5 0M16.500 13.500q2.500-4 5 0" fill="none" stroke="#a9e0b4" stroke-width="2" stroke-linecap="round"/><path d="M12.300 16h3.400L14 18z" fill="#e58aa5"/></svg></span>')
 const PLUS='<button id="add"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Widgets</button>'
 
 const eventRow=e=>{
@@ -246,6 +291,23 @@ const BODY={
   tasks(){
     return {html:tabs('task',['today','upcoming','Anytime'],st.taskTab)+TASKS[st.taskTab].filter(t=>here(t.s)).map(taskRow).join('')+(st.taskTab==='upcoming'?'<button class="later" id="later">4 tasks due at later dates</button>':'')}}}
 
+const CAT=`<svg class="cat" viewBox="0 0 260 230" aria-hidden="true"><g stroke="#2e2a45" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">
+<path class="tail" d="M226 122c22-10 6-36 14-54 4-10 14-8 13 2" fill="none" stroke-width="15"/>
+<path d="M44 122c4-26 30-38 76-38s74 12 80 38z" fill="#2e2a45"/>
+<path d="M58 62L50 8c0-5 4-6 8-3l30 21c20-5 44-5 64 0l30-21c4-3 8-2 8 3l-8 54c8 32-22 52-62 52S50 94 58 62z" fill="#2e2a45"/>
+<path d="M61 17l5 25 15-13zM179 17l-5 25-15-13z" fill="#e58aa5" stroke="none"/>
+<path d="M120 58c5 0 8 12 17 20 14 12 8 33-17 33s-31-21-17-33c9-8 12-20 17-20z" fill="#fffefb" stroke="none"/>
+<ellipse cx="89" cy="64" rx="16" ry="13" fill="#a9e0b4" stroke="none"/><ellipse cx="151" cy="64" rx="16" ry="13" fill="#a9e0b4" stroke="none"/>
+<ellipse cx="94" cy="69" rx="5" ry="7" fill="#17142a" stroke="none"/><ellipse cx="156" cy="69" rx="5" ry="7" fill="#17142a" stroke="none"/>
+<g class="lids" fill="#2e2a45" stroke="none"><path d="M71 49h38v14L71 56z"/><path d="M169 49h-38v14l38-7z"/></g>
+<g fill="none" stroke="#e58aa5" stroke-width="4"><circle cx="89" cy="64" r="22"/><circle cx="151" cy="64" r="22"/><path d="M111 61q9-7 18 0M67 60l-9-3M173 60l9-3"/></g>
+<path d="M114 82h12l-6 7z" fill="#d9577f" stroke="none"/><path d="M120 89c-1 9-12 10-16 4M120 89c2 11 18 11 23-1" fill="none" stroke-width="2.300"/>
+<path d="M62 84L30 78M63 92l-31 4M178 84l32-6M177 92l31 4" fill="none" stroke-width="1.800"/>
+<path d="M58 116c0-12 34-12 34 0v14c0 16-34 16-34 0z" fill="#fffefb"/><path d="M69 131v8M81 131v8" fill="none" stroke-width="2"/>
+<path class="ink" d="M117 192q6-14 11 0t11 0 11 0 11 0 9-2" fill="none" stroke="#1d6f79" stroke-width="2.800"/>
+<g class="arm"><path d="M182 114c22 4 28 20 22 40" fill="none" stroke-width="32"/>
+<path d="M236 116l10 7-51 67-16 7 5-17z" fill="#e58aa5"/><path d="M184 180l11 10-16 7z" fill="#fffefb"/><path d="M181 191l3 3-5 3z" fill="#2e2a45"/>
+<path d="M186 152c4-13 34-11 36 4 1 15-14 24-27 19-9-4-12-13-9-23z" fill="#fffefb"/><path d="M193 163l9 5M198 155l10 5" fill="none" stroke-width="2"/></g></g></svg>`
 const draw=()=>{
   popups=[]
   const m=mode(),shown=m==='empty'?[]:['headsup','calendar','tasks'].filter(w=>st.widgets.includes(w))
@@ -254,11 +316,13 @@ const draw=()=>{
   $('content').innerHTML=shown.length?`<main class="${shown.includes('headsup')?'':'bare'}">`+PLUS+shown.map(w=>{
     const b=BODY[w](),load=st.busy.has(w)||m==='loading',fail=m==='failed'&&w==='calendar'
     const brk=w!=='headsup'?lostNote():''
-    return `<section class="widget ${b.cls||''}" id="${w}"><header><h2>${NAMES[w]}</h2>${load?hourglass:st.ok.has(w)?loaded(w):''}${fail?'':b.extra||''}</header>${brk}${fail?'<div class="stop">Last update - 7:12<button data-retry>Refresh</button></div>':''}<div class="${fail?'old':''}">${b.html}</div></section>`}).join('')+'</main>'
-    :'<main class="bare">'+PLUS+'<div id="hello" style="grid-column:1/-1"><h2>No widget is connected yet</h2><p>Click Widgets to add the first one.</p></div></main>'}
+    return `<section class="widget ${b.cls||''}${w==='headsup'?' paper':''}${load?' busy':''}" id="${w}">${w==='headsup'?CAT:''}<header><h2>${NAMES[w]}</h2>${load?pawPrints:st.ok.has(w)?loaded(w):''}${fail?'':b.extra||''}</header>${brk}${fail?'<div class="stop">Last update - 7:12<button data-retry>Refresh</button></div>':''}<div class="${fail?'old':''}">${b.html}</div></section>`}).join('')+'</main>'
+    :'<main class="bare">'+PLUS+'<div id="hello" class="paper" style="grid-column:1/-1">'+CAT+'<h2>No widget is connected yet</h2><p>Click Widgets to add the first one.</p></div></main>'
+  step()}
 
+const step=()=>{for(const a of document.getAnimations())if(/^paw\d/.test(a.animationName))a.startTime=0}
 const box=$('box')
-const show=(title,html,foot='')=>{box.innerHTML=`<header><h2>${title}</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">${html}</div>${foot}`;if(!box.open)box.showModal();box.focus()}
+const show=(title,html,foot='')=>{box.innerHTML=`<header><h2>${title}</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">${html}</div>${foot}`;if(!box.open)box.showModal();box.focus();step()}
 const details=x=>show(x.n,`<dl><dt>When</dt><dd>${x.w||(x.task?(x.d?'Due '+x.d:'No due date'):x.t)}</dd><dt>${x.task?'Task list':'Calendar'}</dt><dd>${x.s.map(tag).join('')}</dd>${x.p?`<dt>Where</dt><dd>${x.p}</dd>`:''}<dt>Details</dt><dd>Made-up description for the mockup.</dd></dl><div class="acts">${x.ics?'<span class="small">This feed gives no page to open.</span><button class="quiet" style="opacity:.45" aria-disabled="true">Open</button>':`<button class="main" data-close>Open in Google ${x.task?'Tasks':'Calendar'}</button>`}</div>`)
 const onPage=()=>mode()==='empty'?[]:st.widgets
 const SENT={calendar:'Sends titles, dates and calendar names.',tasks:'Sends titles and dates.'}
@@ -295,8 +359,8 @@ const calCount=l=>l.filter(s=>!st.hidden.has(s)).length+' of '+l.length+' shown'
 const calPart=(key,head,label,pick)=>{
   const l=Object.keys(SOURCES).filter(pick)
   return `<details class="part" ${live().length<=5?'open':''}><summary><span>${head}${label?`<span class="small">${esc(label)}</span>`:''}</span><span class="small" data-count="${l}">${calCount(l)}</span></summary>${l.map(s=>`<label class="item"><span class="tag" style="--c:${SOURCES[s].c}">${SOURCES[s].name}</span><input type="checkbox" data-cal="${s}" ${st.hidden.has(s)?'':'checked'}></label>`).join('')}</details>`}
-// Connecting: the button turns into "Connecting" with the hourglass; then the tick shows next to the status
-const WAIT=`<button class="wait" disabled>Connecting ${hourglass}</button>`
+// Connecting: the button turns into "Connecting" with the paw prints; then the happy cat shows next to the status
+const WAIT=`<button class="wait" disabled>Connecting ${pawPrints}</button>`
 const atAccounts=()=>box.open&&box.querySelector('h2').textContent==='Connected accounts'
 const join=(key,done)=>{
   st.join.add(key);accountsBox()
@@ -362,7 +426,6 @@ $('many').onchange=()=>{
   if($('many').value==='3')ACCOUNTS.length=3
   draw()}
 for(const id of['state','size'])$(id).onchange=()=>{if(id==='state'){if(mode()==='broken3'&&live().length<4){$('many').value='11';$('many').onchange()}st.lost=new Set({broken:[1],broken3:[1,2,3],brokenall:ACCOUNTS.map((a,i)=>i)}[mode()]||[])}if(id==='state'&&mode()!=='empty'&&!st.widgets.length)st.widgets=Object.keys(NAMES);draw()}
-$('grid').innerHTML=[130,137,148,164,188,220].map(y=>`<path d="M0 ${y}H1200"/>`).join('')+Array.from({length:25},(_,i)=>`<path d="M${600+(i-12)*28} 130L${600+(i-12)*130} 230"/>`).join('')
 draw()
 }
 </script>

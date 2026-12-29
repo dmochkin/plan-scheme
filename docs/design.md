@@ -151,16 +151,26 @@ The log names the setting, but never a secret value.
 The whole page with made-up data: its layout, windows and loading signs. Later modules fill in the
 real content. The [mockup](mockups/page.html) shows how everything looks and behaves.
 
-**Look.** Calm retro/synthwave, in dark violet with pink and cyan. Yellow is only for what needs
-attention, and red is never used on users' screens. The fonts, Figtree for text and Oxanium for
-headings, are part of the app, so browsers don't contact Google for them.
+**Look.** Playful and light: white paper on a blue wall, with dark ink outlines. A cat with glasses
+leans over Heads-up, which is its notebook, and writes in it while Heads-up loads. On the empty page
+it holds up a page that says how to add a widget. Calendar and Tasks are plain paper, so they stay
+easy to read. The colours and drawings are in the mockup.
+
+Yellow is only for what needs attention, and red is never used on users' screens. The fonts,
+Figtree for text and Oxanium for headings, are part of the app, so browsers don't contact Google for
+them.
+
+**Animations.** Plan-Scheme has no setting of its own for them. When someone has "Reduce
+motion" turned on in their device's settings, the browser tells the page, and the cat and the paw
+prints stay still.
 
 **Top bar.** The app's name on the left. On the right: the admin icon (admins only), settings and
 refresh.
 
 **Widgets.** Heads-up on top, with calendar and tasks side by side below it. On a phone, all three
 are in one column. Each widget has the same frame:
-- its name, with an hourglass next to it while it loads and a short tick animation when it succeeds;
+- its name, with three paw prints next to it, one after another, while it loads, and a happy cat face
+  for a moment when it succeeds;
 - its own buttons on the right;
 - a "Last update" bar with a Refresh button when loading fails or takes more than 3 seconds. The
   other widgets carry on as normal;
@@ -187,7 +197,7 @@ are saved for each person.
   (loading signs), R-23 (refresh), R-26 (lost connection), R-27 (layout), R-45 (texts in one place;
   touch, keyboard and mouse), and the page's part of R-12 (when data loads) and R-49 (choosing
   widgets).
-- Tests: R-19.1, R-20.1, R-22.1 to R-22.3, R-22.5, R-23.1 to R-23.4, R-26.1, R-26.2, R-27.1 to
+- Tests: R-19.1, R-20.1, R-22.1 to R-22.3, R-22.5, R-22.6, R-23.1 to R-23.4, R-26.1, R-26.2, R-27.1 to
   R-27.3, R-45.1, R-45.2, R-49.1, R-49.2, R-49.4, R-49.5.
 
 ## Project setup
