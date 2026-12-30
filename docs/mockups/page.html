@@ -146,6 +146,10 @@ summary>.small:last-child{margin-left:auto;text-align:right;flex:none}
 #hello.paper{width:min(460px,100%);margin:48px auto 0 0}#hello::before{display:none}#hello h2{line-height:32px;padding-top:44px}
 #hello .cat{right:auto;left:96px}
 @container (min-width:800px){.cat{right:190px;top:-122px;width:260px;height:230px}#headsup.paper{margin-top:104px;padding-left:60px!important;padding-bottom:18px!important}#hello.paper{margin-top:48px}#hello .cat{left:150px}#hello h2{padding-top:72px}}
+.out #bar .icon{display:none}#bar{min-height:58px}
+#hello.door{grid-column:1/-1;margin:112px auto 0;padding-bottom:22px!important}#hello.door .cat{left:auto;right:64px}.door p{line-height:32px}.door a{color:var(--cyan)}
+.google{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;margin:12px 0 8px;padding:0 16px;background:#fff;color:#1f1f1f;border:1px solid #747775;font-weight:600}.google:hover{background:#f2f6f8}.google svg{width:20px;height:20px}
+@container (min-width:800px){#hello.door{margin-top:150px;padding-left:60px!important}}
 .tail{transform-origin:226px 122px;animation:sway 5s ease-in-out infinite}
 .lids{transform-box:fill-box;transform-origin:50% 0;animation:blink 6s infinite}
 .busy .arm{animation:write .5s ease-in-out infinite alternate}
@@ -180,6 +184,10 @@ summary>.small:last-child{margin-left:auto;text-align:right;flex:none}
       <option value="broken3">3 accounts lost their connection</option>
       <option value="brokenall">All accounts lost their connection</option>
       <option value="lost">Server lost for 10 minutes</option>
+      <option value="signin">Sign-in page</option>
+      <option value="busy">Sign-in: too many tries</option>
+      <option value="again">Sign-in has ended</option>
+      <option value="off">Disabled account</option>
     </select></label>
   <label for="size">Screen
     <select id="size"><option value="desktop">Desktop</option><option value="phone">Phone</option></select></label>
@@ -308,12 +316,19 @@ const CAT=`<svg class="cat" viewBox="0 0 260 230" aria-hidden="true"><g stroke="
 <g class="arm"><path d="M182 114c22 4 28 20 22 40" fill="none" stroke-width="32"/>
 <path d="M236 116l10 7-51 67-16 7 5-17z" fill="#e58aa5"/><path d="M184 180l11 10-16 7z" fill="#fffefb"/><path d="M181 191l3 3-5 3z" fill="#2e2a45"/>
 <path d="M186 152c4-13 34-11 36 4 1 15-14 24-27 19-9-4-12-13-9-23z" fill="#fffefb"/><path d="M193 163l9 5M198 155l10 5" fill="none" stroke-width="2"/></g></g></svg>`
+// Not signed in: the cat holds up one notebook page, and nothing of the person's data is there
+const GOOGLE='<button class="google" data-signin><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590A14.500 14.500 0 0 1 9.770 24c0-1.600.270-3.140.760-4.590l-7.980-6.190A23.900 23.900 0 0 0 0 24c0 3.880.920 7.540 2.560 10.780z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Sign in with Google</button>'
+const DOOR={
+  signin:'<h2>Your day at a glance</h2><p>Your calendars, your tasks and a few hints, on one page.</p>'+GOOGLE+'<p><a href="#" data-privacy>Privacy policy</a></p>',
+  busy:'<h2>The server is busy</h2><p>Please try again later.</p>'+GOOGLE+'<p><a href="#" data-privacy>Privacy policy</a></p>',
+  again:'<h2>Please sign in again</h2>'+GOOGLE+'<p><a href="#" data-privacy>Privacy policy</a></p>',
+  off:'<h2>Temporarily disabled, please contact administrator.</h2>'}
 const draw=()=>{
   popups=[]
   const m=mode(),shown=m==='empty'?[]:['headsup','calendar','tasks'].filter(w=>st.widgets.includes(w))
-  $('app').className=($('size').value==='phone'?'phone ':'')+(m==='lost'?'lost':'')
+  $('app').className=($('size').value==='phone'?'phone ':'')+(m==='lost'?'lost':'')+(DOOR[m]?'out':'')
   $('page').inert=m==='lost'
-  $('content').innerHTML=shown.length?`<main class="${shown.includes('headsup')?'':'bare'}">`+PLUS+shown.map(w=>{
+  $('content').innerHTML=DOOR[m]?`<main><div id="hello" class="paper door">${CAT}${DOOR[m]}</div></main>`:shown.length?`<main class="${shown.includes('headsup')?'':'bare'}">`+PLUS+shown.map(w=>{
     const b=BODY[w](),load=st.busy.has(w)||m==='loading',fail=m==='failed'&&w==='calendar'
     const brk=w!=='headsup'?lostNote():''
     return `<section class="widget ${b.cls||''}${w==='headsup'?' paper':''}${load?' busy':''}" id="${w}">${w==='headsup'?CAT:''}<header><h2>${NAMES[w]}</h2>${load?pawPrints:st.ok.has(w)?loaded(w):''}${fail?'':b.extra||''}</header>${brk}${fail?'<div class="stop">Last update - 7:12<button data-retry>Refresh</button></div>':''}<div class="${fail?'old':''}">${b.html}</div></section>`}).join('')+'</main>'
@@ -376,9 +391,12 @@ const connect=()=>{
     return i})}
 const flip=id=>{st.done.has(id)?st.done.delete(id):st.done.add(id);draw()}
 
-$('settings').onclick=()=>show('Settings','<button class="item" data-open="ai"><span>AI usage</span></button><button class="item" data-open="accounts"><span>Connected accounts</span></button><button class="item" data-open="time"><span>Time and week</span></button>'+`<label class="item"><span>Help improve Plan-Scheme<span class="small">The admin may read your Heads-up texts and the titles and dates they came from. Kept for 1 year.</span></span><input type="checkbox" data-help ${st.help?'checked':''}></label><button class="item" data-close><span>Sign out everywhere</span></button>`)
+$('settings').onclick=()=>show('Settings','<button class="item" data-open="ai"><span>AI usage</span></button><button class="item" data-open="accounts"><span>Connected accounts</span></button><button class="item" data-open="time"><span>Time and week</span></button>'+`<label class="item"><span>Help improve Plan-Scheme<span class="small">The admin may read your Heads-up texts and the titles and dates they came from. Kept for 1 year.</span></span><input type="checkbox" data-help ${st.help?'checked':''}></label><button class="item" data-out><span>Sign out everywhere</span></button>`)
 $('admin').onclick=()=>show('Admin panel','<p>3 accounts are waiting for approval. The panel gets its own design later.</p>')
 $('refresh').onclick=load
+$('content').addEventListener('click',e=>{
+  if(e.target.closest('[data-signin]')){$('state').value='normal';load()}
+  if(e.target.closest('[data-privacy]')){e.preventDefault();show('Privacy policy','<p>The policy is written later, before the app goes online.</p>')}})
 $('again').onclick=()=>{$('state').value='normal';load()}
 $('content').onclick=e=>{
   const b=e.target.closest('button');if(!b)return
@@ -399,6 +417,7 @@ box.onclick=e=>{
   const d=b.dataset
   if(d.leave)return leaveBox(+d.leave)
   if(d.left){ACCOUNTS[d.left].gone=true;draw();return accountsBox()}
+  if('out' in d){box.close();$('state').value='signin';return draw()}
   if('own' in d)return ownBox()
   if('widgets' in d)return widgetsBox()
   if(d.all){const off=allOn(d.all);for(const i of aiIds(d.all))off?st.ai.delete(i):st.ai.add(i);syncAi();return draw()}

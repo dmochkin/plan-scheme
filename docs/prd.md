@@ -67,7 +67,7 @@ numbers are not in order. The dropped ones are listed at the end of this section
 ### Access and roles
 - R-01: Sign-in is by Google only. Anyone with a Google account can sign in; a new account
   starts as waiting_approval and is deleted after a waiting time unless approved (R-55). A
-  session lasts 365 days from the last visit. User settings have "sign out everywhere", which
+  session lasts 365 days from the last visit; a page that is left open counts as a visit. User settings have "sign out everywhere", which
   includes the device it is pressed on. The first admin is set by the developer in the
   production database.
 - R-02: Every login attempt is logged: user ID and email (empty when unknown), sign-in type,
@@ -87,7 +87,8 @@ numbers are not in order. The dropped ones are listed at the end of this section
 - R-05: Inactive accounts (unknown, waiting_approval and disabled) can make at most 20 sign-in
   attempts an hour from one IP address. The hour starts with the first such attempt. From the
   21st, the person is told the server is busy and to try again later. Across the whole app the
-  limit for them is 200 an hour. Refreshing the page is not a sign-in. More than 200 sign-ins an
+  limit for them is 200 an hour. Refreshing the page is not a sign-in; cancelling at
+  Google counts as an attempt. All IPv6 addresses of one home count as one address. More than 200 sign-ins an
   hour by one admin sends the developer an alert email (R-43), at most one an hour.
 - R-55: A waiting_approval account is deleted with all its data when its waiting time is over,
   counted from its first sign-in, unless an admin approves it, which makes it a user. The
@@ -359,7 +360,7 @@ subscribed users), R-42 (public demo, replaced by R-55 and R-56) and R-44 (cross
 events).
 
 ## Acceptance criteria
-Every requirement has tests that say when it works, 282 in total. They are in
+Every requirement has tests that say when it works, 285 in total. They are in
 [acceptance-criteria.md](acceptance-criteria.md).
 
 ## Later (not in this release)

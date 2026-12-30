@@ -1,7 +1,7 @@
 # Acceptance criteria: Plan-Scheme
 
 How we know that each requirement in the [PRD](prd.md) works.
-282 tests, each named after its requirement: R-14.2 is the second test of R-14. Tests about time use
+285 tests, each named after its requirement: R-14.2 is the second test of R-14. Tests about time use
 a fake clock, and tests about sources and the AI use fake ones, unless a test says otherwise.
 
 ## Sign-in, roles and new accounts
@@ -28,6 +28,7 @@ a fake clock, and tests about sources and the AI use fake ones, unless a test sa
   admin panel.
 - R-01.11 Given an account whose email address changed at Google, when it signs in, then it is
   the same Plan-Scheme account.
+- R-01.12 Given a page that is left open for more than 365 days, then the person is still signed in.
 
 ### R-02 Login log
 - R-02.1 Given a successful sign-in, then one entry has the user ID, email, sign-in type, success,
@@ -91,6 +92,11 @@ a fake clock, and tests about sources and the AI use fake ones, unless a test sa
   it goes through.
 - R-05.8 Given 200 attempts by inactive accounts across the app in an hour, when another comes from
   any address, then that person is told the server is busy.
+- R-05.9 Given 20 sign-ins cancelled at Google from one IP address within the hour, when a new person signs
+  in from it, then they are told the server is busy.
+- R-05.10 Given 20 attempts by inactive accounts from different IPv6 addresses with the same first half, when
+  another comes from a new address with that first half, then that person is told the server is busy; from
+  an address with another first half, it goes through.
 
 ### R-55 Accounts waiting for approval
 The tests use a waiting time of 24 hours unless they say otherwise.

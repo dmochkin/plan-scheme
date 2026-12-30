@@ -3,7 +3,7 @@
 How Plan-Scheme is built. What it should do is in the [PRD](prd.md); codes such as R-12 point to its
 requirements, and R-12.1 to its [tests](acceptance-criteria.md). What it looks like is in the [mockup](mockups/page.html), which you can open and click.
 
-**Status:** in progress. The foundation and the page frame are designed. Sign-in is next.
+**Status:** in progress. The foundation, the page frame and sign-in are designed. The calendar is next.
 
 ## In short
 Plan-Scheme is a browser homepage that shows your day: calendar, tasks and a few AI hints. It is one
@@ -66,6 +66,7 @@ silent connections.
 | Part | Tools |
 |---|---|
 | App | Java 25.0.5.1 (Eclipse Temurin), Spring Boot 4.2.1, Maven 3.10.3 |
+| Sign-in | Spring Security 7.2.1 and Spring Session 4.2.0 |
 | Page | React 19.3.1, TypeScript 7.1.2, Tailwind CSS 4.3.5, built with Vite 8.4.6 on Node 26.15.1 |
 | Database | Postgres 17.9; Flyway 12.11.0 for the tables, JPA (Hibernate) for reading and writing |
 | Tests | JUnit 6.1.3 and Testcontainers 2.0.5 (app), Vitest 5.1.2 and React Testing Library 16.3.3 (page), Playwright 1.66.1 (whole app in Chrome, Edge, Firefox and Safari's engine) |
@@ -73,8 +74,8 @@ silent connections.
 | Small helpers | @tailwindcss/vite 4.3.5, @vitejs/plugin-react 6.4.0, jsdom 31.3.0, @testing-library/dom 10.4.2 |
 | Docker images | `eclipse-temurin:25.0.5.1_2-jdk-resolute` to build, `eclipse-temurin:25.0.5.1_2-jre-resolute` to run |
 
-Node is needed only while building; it does not run on the server. Flyway, Testcontainers and JUnit
-are the versions that Spring Boot brings.
+Node is needed only while building; it does not run on the server. Flyway, Testcontainers,
+JUnit, Spring Security and Spring Session are the versions that Spring Boot brings.
 
 ## Modules
 The app is built in this order. Each module works and is tested before the next one starts.
@@ -200,6 +201,110 @@ are saved for each person.
 - Tests: R-19.1, R-20.1, R-22.1 to R-22.3, R-22.5, R-22.6, R-23.1 to R-23.4, R-26.1, R-26.2, R-27.1 to
   R-27.3, R-45.1, R-45.2, R-49.1, R-49.2, R-49.4, R-49.5.
 
+### Module: Sign-in
+People sign in with Google, the app remembers them, and every request is checked against their role.
+The [mockup](mockups/page.html) shows the sign-in page under "Show".
+
+**How it works**
+1. Someone who isn't signed in sees the sign-in page: the cat holds up a notebook page with one
+   sentence about Plan-Scheme and the Google button.
+2. The button leads to Google, which asks only for permission to share their name and email address.
+3. Google sends them back with their permanent Google ID, name and email address. Spring Security
+   handles this exchange and checks that the answer really comes from Google.
+4. The app checks the sign-in limits, then finds the account by its Google ID or creates a new one that
+   waits for approval. It throws Google's sign-in token away, because it doesn't need it again.
+5. The browser gets a cookie with a random number, and the person sees their page.
+
+If they cancel at Google, or something goes wrong there, they are back on the sign-in page and no
+account is created.
+
+**Staying signed in.** Spring Session keeps the sign-ins in Postgres, so they survive restarts and new
+versions.
+- A sign-in lasts 365 days from the last visit. A page that is left open counts as a visit, because it
+  loads data every hour. Spring Session extends its own record, but not the cookie in the browser, so
+  the app sends the cookie again at most once a day.
+- The record holds only the account's internal number. Spring would normally store the name and email
+  address there, unencrypted.
+- A sign-in that was started but not finished is deleted after 10 minutes.
+- The cookie can't be read by scripts, goes only over HTTPS and isn't sent along by other websites'
+  forms. Requests that change something also need Spring Security's protection against forged requests.
+- "Sign out everywhere" deletes all of the person's records. Their open pages then say "Please sign in
+  again" and show no data.
+
+**Roles.** The role is read from the database at every request, so a change works at the next click.
+The server refuses everything that isn't allowed for a role, whatever the page shows.
+
+| Role | What they can reach |
+|---|---|
+| waiting_approval | their own page, on sample data |
+| user | their own page, accounts and settings |
+| admin | the same, and the admin panel |
+| disabled | only the message "Temporarily disabled, please contact administrator." |
+| removed | nothing; signing in again starts a new account that waits for approval |
+
+Until the admin panel is built, the developer changes roles in the database. The first admin is always
+made that way.
+
+**Waiting for approval.** A new account has 24 hours, or 7 days once Google has verified the app. A
+notice at the top of the page counts down. When the time is over, the server refuses the account at
+once, and a clean-up that runs every few minutes deletes it, with its email address in the login log.
+
+**Sign-in limits.** New, waiting and disabled accounts share 20 tries an hour from one IP address, and
+200 an hour in the whole app. Above that, the sign-in page says that the server is busy. The app checks
+this after Google's answer, because only then does it know who it is; users and admins are never
+stopped. The counts are in the database, because two versions of the app run side by side during a
+deploy.
+- Pressing Cancel at Google, or a sign-in that fails there, counts as a try by an unknown person. Closing
+  the tab doesn't, because the app never hears about it.
+- With IPv6, one home has a huge number of addresses. The app counts all addresses with the same first
+  half (the first 64 bits) as one. The login log keeps the full address.
+
+**The visitor's IP address.** The server can be reached only through Cloudflare, which sends the visitor's
+real address along with each request (`CF-Connecting-IP`). The app uses that address for the limits and
+the login log. A setting turns this on for the server. It is off by default, because without Cloudflare
+in front anyone could send a false address.
+
+**Login log.** Every try is saved with the account, email address (encrypted), type of sign-in, result,
+reason, role, IP address and time. Entries are deleted after 1 year.
+
+**Saved for each person.** From now on, the chosen widgets are saved, and so is the time zone, which the
+page reads from the browser at the first sign-in (Toronto if there is none).
+
+**Signing in during development.** Development mode has no Google sign-in. Its sign-in page lists three
+made-up people instead: an admin, a user and someone waiting for approval. One click signs you in, and
+the automatic tests do the same. This code is not loaded in production mode, and production mode refuses
+to start if it finds such a sign-in in the database.
+
+The real Google sign-in is checked by hand before a release: the app runs on the Mac in production mode
+with a temporary database, and the developer signs in with a Google test account.
+
+**What Google needs.** A project in Google Cloud with a client ID and a client secret: one pair for the
+Mac and one for the server. The developer creates them; agents never see them.
+
+**Tables**
+
+| Table | What is in it |
+|---|---|
+| account | Google ID, name and email address (encrypted), role, first sign-in, last visit, time zone |
+| account_widget | which widgets a person has on their page |
+| login_log | the login log above |
+| sign_in_count | tries per IP address and for the whole app, with the start of the hour |
+| spring_session, spring_session_attributes | the sign-ins, in Spring Session's own layout, created by Flyway |
+
+**For the build**
+- Added to the project: Spring Security, its OAuth2 client, and Spring Session for JDBC.
+- Requirements: R-01 (sign-in and session), R-02 (login log), R-03 (roles), R-05 (limits), R-55 (waiting
+  time), and the sign-in parts of R-04 (what Google is asked), R-26 (ended session), R-34 (time zone),
+  R-36 (mode) and R-49 (widgets saved for each person).
+- Tests: R-01.1 to R-01.9, R-01.11, R-01.12, R-02.1 to R-02.5, R-03.1, R-03.2, R-04.1, R-05.1 to R-05.5,
+  R-05.7 to R-05.10, R-26.3, R-34.2, R-36.3 (the part about sign-ins), R-49.3 and R-55.1 to R-55.8. R-32.1 and
+  R-32.3 run again, now with names and email addresses.
+- Finished in later modules: sample data in R-01.1, opening the admin panel (R-01.10), changing roles
+  there (R-03.3, R-03.4), deleting Google data when someone is disabled or removed (R-03.5 to R-03.9),
+  and the alert email about an admin (R-05.6).
+- Also test that production mode has no way to sign in as a made-up person, that the saved sign-ins
+  contain no name or email address, and that a request without the forgery protection is refused.
+
 ## Project setup
 
 ### Repositories
@@ -244,7 +349,7 @@ installed.
 After the first real deploy, leave a page open and check that its connection survives Cloudflare.
 
 ### Still to write
-- The secrets the app needs, and where they are kept.
+- The secrets the app needs besides those for sign-in, and where they are all kept.
 - Any software still to install.
 
 ## Open questions

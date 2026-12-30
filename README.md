@@ -37,5 +37,5 @@ in Docker on a home server running Kubernetes. All exact versions are in the
 |---|---|
 | [Design](docs/design.md) | How it is built: the parts, how data is loaded, encryption, checks |
 | [Product requirements](docs/prd.md) | What it does, for whom, and how success is measured |
-| [Acceptance criteria](docs/acceptance-criteria.md) | The 282 tests it has to pass |
+| [Acceptance criteria](docs/acceptance-criteria.md) | The 285 tests it has to pass |
 | [Mockup](docs/mockups/page.html) | The page to click through. Download the file and open it in a browser |
