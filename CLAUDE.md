@@ -56,7 +56,7 @@ The agent kit keeps automated work below 80% of the plan's 5-hour and weekly lim
 |------|------------|---------|
 | `docs/prd.md` | Product requirements | yes |
 | `docs/design.md` | Technical design and project setup | yes |
-| `docs/runbook.md` | Build and deploy by hand, step by step, without AI | no, until the user decides |
+| `docs/runbook.md` | Manual deployment guideline | no |
 | `README.md` | The basics | yes |
 | `.agent/questions.md` | Questions for the user | no |
 | `.agent/tasks.md` | Task list, approved by the user | no |
