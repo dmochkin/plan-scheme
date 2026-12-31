@@ -59,7 +59,7 @@ if docker context inspect "$test_vm_context" >/dev/null 2>&1; then
   runs_in_test_vm=true
 elif [ "${GITHUB_ACTIONS:-}" = "true" ] && [ "$(uname -s)" = "Linux" ]; then
   # GitHub's runners are Linux. The system is checked so that the variable alone can never
-  # hand a Mac's Docker Desktop to the tests.
+  # hand the host's Docker to the tests on a Mac.
   docker_for_tests=(docker)
   runs_in_test_vm=false
 else
@@ -67,7 +67,10 @@ else
   exit 1
 fi
 if ! "${docker_for_tests[@]}" info >/dev/null 2>&1; then
-  echo "The tests' Docker does not answer. Start the test virtual machine: colima start tests" >&2
+  echo "The tests' Docker does not answer." >&2
+  if [ "$runs_in_test_vm" = true ]; then
+    echo "Start the test virtual machine: colima start tests" >&2
+  fi
   exit 1
 fi
 if [ "$runs_in_test_vm" = true ]; then
@@ -75,13 +78,13 @@ if [ "$runs_in_test_vm" = true ]; then
 fi
 
 # The test runner works as a normal user, who needs the socket's group to use Docker.
-socket_group=$("${docker_for_tests[@]}" run --rm \
+socket_group=$("${docker_for_tests[@]}" run --rm --user node \
   --volume "$docker_socket:$docker_socket" \
   "$test_runner_image" stat --format=%g "$docker_socket")
 
 # Left out of the copy: files that may hold secrets, and the build results and installed
 # packages, which the containers make for themselves.
-left_out=(--exclude='.env*' --exclude=backend/target
+left_out=(--exclude='.env*' --exclude='*.pem' --exclude='*.key' --exclude=backend/target
   --exclude=frontend/node_modules --exclude=frontend/dist)
 # COPYFILE_DISABLE and --no-xattrs keep macOS metadata out of the copy. The tar that unpacks
 # it would warn about each piece.
