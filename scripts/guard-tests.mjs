@@ -258,6 +258,9 @@ const leftOutFiles = [
 	"frontend/dist/made-up.txt",
 	// The one environment file name that may be written here: it holds examples, not secrets.
 	"backend/.env.example",
+	// Certificates and private keys are secrets and must not reach test code.
+	"backend/made-up.pem",
+	"frontend/made-up.key",
 ];
 for (const leftOutFile of leftOutFiles) {
 	test(`${leftOutFile} stays out of the copy`, () => {
