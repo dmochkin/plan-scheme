@@ -73,11 +73,15 @@ silent connections.
 | Database | Postgres 17.9; Flyway 12.11.0 for the tables, JPA (Hibernate) for reading and writing |
 | Tests | JUnit 6.1.3 and Testcontainers 2.0.5 (app), Vitest 5.1.2 and React Testing Library 16.3.3 (page), Playwright 1.66.1 (whole app in Chrome, Edge, Firefox and Safari's engine) |
 | Code style | Spotless 3.12.0 with Google Java format 2.0.0, its code cleanups off (Java); Biome 2.6.12 (page) |
-| Small helpers | @tailwindcss/vite 4.3.5, @vitejs/plugin-react 6.4.0, jsdom 31.3.0, @testing-library/dom 10.4.2 |
-| Docker images | `eclipse-temurin:25.0.5.1_2-jdk-resolute` to build, `eclipse-temurin:25.0.5.1_2-jre-resolute` to run |
+| Small helpers | @tailwindcss/vite 4.3.5, @vitejs/plugin-react 6.4.0, jsdom 31.3.0, @testing-library/dom 10.4.2, @types/react 19.3.4, @types/react-dom 19.3.0, @types/node 26.6.12 |
+| Docker images | `eclipse-temurin:25.0.5.1_2-jdk-resolute` to build, `eclipse-temurin:25.0.5.1_2-jre-resolute` to run; `node:26.15.1-trixie-slim` to build the page; `postgres:17.9-trixie` for the database |
+| Test virtual machine | Colima 0.10.3 (with Lima 2.3.0), no Mac folders shared, 4 cores, 4 GB |
 
 Node is needed only while building; it does not run on the server. Flyway, Testcontainers,
 JUnit, Spring Security and Spring Session are the versions that Spring Boot brings.
+
+**New packages.** A package that isn't listed yet is added here with the version agreed at design or
+software design time, without asking again. Updating a listed version needs the user's approval.
 
 ## Modules
 The app is built in this order. Each module works and is tested before the next one starts.
@@ -98,6 +102,9 @@ The app is built in this order. Each module works and is tested before the next 
 An app that starts, checks itself and keeps data safe, but doesn't show anything yet.
 
 **Starting it.** `docker compose up` starts the app and a database in development mode.
+
+**Ports.** On the Mac only (`127.0.0.1`): the app on 8080 and Postgres on 5432. Chosen on 2026-12-31:
+the usual Java and Postgres ports. Later apps count up (8081 and 5433, then 8082 and 5434).
 
 **Folders.** `backend/` holds the Java app (package `ca.dimitrymochkin.planscheme`) and `frontend/`
 the React page. One Docker build turns both into one image.
@@ -131,8 +138,9 @@ Java. One component does this; no other code handles the key.
 row that it can't change afterwards.
 
 **Health checks.** `/health` says whether the app runs; Kubernetes uses it to restart the app.
-`/health/full` also checks the database; an outside uptime check uses it to report outages. Both answer only OK
-or not OK.
+`/health/full` also checks the database; an outside uptime check uses it to report outages. Both answer the Spring Boot way:
+`{"status":"UP"}` with status 200, or `{"status":"DOWN"}` with status 503. Chosen on 2026-12-31: a
+standard convention is used before a personal choice.
 
 **The app refuses to start,** and the log says why, when:
 - a setting has an impossible value;
@@ -530,6 +538,8 @@ On start.spring.io, unpacked into `backend/`:
 - **On every pull request** (`.github/workflows/checks.yml`): the same, plus a scan for secrets and the
   browser tests, once there is a page.
 - Everything runs in Docker. Database tests use a real, temporary Postgres in the server's version.
+- Tests that need to control Docker (Testcontainers) run in a separate virtual machine that can't
+  reach the Mac's files. Chosen on 2026-12-31: control of Docker Desktop would expose the home folder.
 
 ### Practising a deploy
 Before the first deploy, and whenever the deploy settings change, a script tries it out on the Mac. It
