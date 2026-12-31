@@ -318,6 +318,30 @@ test("a run that fails before the smoke test still removes its images", () => {
 	assert.doesNotMatch(run.calls, / down /);
 });
 
+test("containers that cannot be removed fail a run that otherwise passed", () => {
+	const run = runScript("scripts/test-in-vm.sh", {
+		...asTestRunner,
+		STAND_IN_DOWN_STATUS: "1",
+	});
+
+	assert.equal(run.status, 1);
+	assert.match(
+		run.errors,
+		/containers of the Compose project \S+ could not be removed/,
+	);
+	assert.match(run.calls, /^image rm --force /m);
+});
+
+test("check images that cannot be removed fail a run that otherwise passed", () => {
+	const run = runScript("scripts/test-in-vm.sh", {
+		...asTestRunner,
+		STAND_IN_IMAGE_REMOVAL_STATUS: "1",
+	});
+
+	assert.equal(run.status, 1);
+	assert.match(run.errors, /check images could not be removed/);
+});
+
 test("the launcher and the page's build use the same Node image", () => {
 	const launcher = readFileSync(
 		join(projectFolder, "scripts/check.sh"),

@@ -11,6 +11,8 @@ case "$*" in
   *"if [ -e "*) echo "${STAND_IN_HOME_VISIBILITY:-hidden}" ;;
   *" stat --format=%g "*) echo 999 ;;
   "build "*) exit "${STAND_IN_BUILD_STATUS:-0}" ;;
+  "image rm "*) exit "${STAND_IN_IMAGE_REMOVAL_STATUS:-0}" ;;
+  *" down --rmi local --remove-orphans") exit "${STAND_IN_DOWN_STATUS:-0}" ;;
   *" node smoke-test.mjs") exit "${STAND_IN_SMOKE_TEST_STATUS:-0}" ;;
   # The run of the test steps, which reads the copy of the project from its input.
   *"tar -xf -"*)
