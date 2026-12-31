@@ -9,6 +9,7 @@ ARG MAVEN_TAR_GZ_SHA256=b1700e1b386c37af31b844749c33b478b7074646af6bd7f399eede47
 
 FROM node:26.15.1-trixie-slim AS page-dependencies
 WORKDIR /page
+# npm and the checks write here, as the image's normal user.
 RUN chown node:node /page
 USER node
 COPY --chown=node:node frontend/package.json frontend/package-lock.json ./
@@ -50,10 +51,12 @@ COPY backend/.mvn .mvn
 COPY --from=maven-wrapper-with-tar-gz-checksum /wrapper/ .mvn/wrapper/
 COPY backend/src src
 COPY --from=page-build /page/dist src/main/resources/static
-# The tests need Docker, so they run in the java-checks stage instead.
+# The tests need Docker, so they run in the java-checks stage instead. The cache mount keeps the
+# downloaded packages from one build to the next, outside the image.
 RUN --mount=type=cache,target=/root/.m2 ./mvnw --batch-mode package -Dmaven.test.skip=true
 
-FROM eclipse-temurin:${TEMURIN_VERSION}-jre-resolute
+FROM eclipse-temurin:${TEMURIN_VERSION}-jre-resolute AS app
+# Not root, so that someone who breaks into the app can do less in the container.
 RUN useradd --system app
 COPY --from=app-build /app/target/*.jar /app/app.jar
 USER app

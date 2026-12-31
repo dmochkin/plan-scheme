@@ -1,5 +1,6 @@
 # Used by scripts/check.sh together with compose.yaml: no ports are published, so it does not
 # collide with a running app, and the database is thrown away with its container.
+# "!reset []" empties a list that compose.yaml sets; without it the two lists would be merged.
 services:
   app:
     ports: !reset []

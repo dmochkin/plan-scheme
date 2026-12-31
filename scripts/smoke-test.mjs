@@ -8,19 +8,21 @@ const startLimitMs = 60_000;
 const requestLimitMs = 5_000;
 const retryPauseMs = 500;
 
-async function get(path, limitMs = requestLimitMs) {
+async function fetchFromApp(path, limitMs = requestLimitMs) {
 	const signal = AbortSignal.timeout(limitMs);
 	return fetch(`${appUrl}${path}`, { signal });
 }
 
+// Any answer ends the wait, even an error status: what the app answers is for the tests to judge.
 async function waitUntilAppAnswers() {
 	const startDeadline = Date.now() + startLimitMs;
 	let lastError;
 	while (Date.now() < startDeadline) {
+		// The deadline can pass just after the loop's check, and a time limit must not be negative.
 		const timeLeftMs = Math.max(startDeadline - Date.now(), 0);
 		const attemptLimitMs = Math.min(requestLimitMs, timeLeftMs);
 		try {
-			await get("/health", attemptLimitMs);
+			await fetchFromApp("/health", attemptLimitMs);
 			return;
 		} catch (error) {
 			lastError = error;
@@ -34,8 +36,8 @@ async function waitUntilAppAnswers() {
 
 before(waitUntilAppAnswers);
 
-test("/health answers 200 UP while the database runs", async () => {
-	const response = await get("/health");
+test("/health answers 200 UP", async () => {
+	const response = await fetchFromApp("/health");
 
 	assert.equal(response.status, 200);
 	const health = await response.json();
@@ -43,7 +45,7 @@ test("/health answers 200 UP while the database runs", async () => {
 });
 
 test("/ answers 200 with the page", async () => {
-	const response = await get("/");
+	const response = await fetchFromApp("/");
 
 	assert.equal(response.status, 200);
 	const page = await response.text();
@@ -51,13 +53,13 @@ test("/ answers 200 with the page", async () => {
 });
 
 test("the script that the page names answers 200", async () => {
-	const pageResponse = await get("/");
+	const pageResponse = await fetchFromApp("/");
 	const page = await pageResponse.text();
-	const scriptTag = page.match(/<script [^>]*src="([^"]+)"/);
-	assert.ok(scriptTag, "the page names its script");
-	const scriptPath = scriptTag[1];
+	const scriptTagMatch = page.match(/<script [^>]*src="([^"]+)"/);
+	assert.ok(scriptTagMatch, "the page names its script");
+	const scriptPath = scriptTagMatch[1];
 
-	const response = await get(scriptPath);
+	const response = await fetchFromApp(scriptPath);
 
 	assert.equal(response.status, 200);
 });

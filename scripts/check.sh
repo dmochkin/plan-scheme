@@ -32,6 +32,7 @@ stop_if_test_vm_sees_home_folder() {
   local home_folder_visibility
 
   # As root: a folder that a normal user may not look into would otherwise pass as hidden.
+  # The "sh" before the folder is the name of the inline script, so that the folder is its $1.
   home_folder_visibility=$("${docker_for_tests[@]}" run --rm --user 0 \
     --volume "/:$vm_root_in_container:ro" \
     "$home_folder_probe_image" \
@@ -105,6 +106,7 @@ finish_smoke_test() {
 trap finish_smoke_test EXIT
 
 "${smoke_test_compose[@]}" up --build --detach
+# The test runs from a copy in the image, on the network that Compose made for the project.
 "${docker_for_tests[@]}" run --rm \
   --network "${smoke_test_project}_default" \
   "$smoke_test_client_image" node smoke-test.mjs
