@@ -140,7 +140,8 @@ row that it can't change afterwards.
 **Health checks.** `/health` says whether the app runs; Kubernetes uses it to restart the app.
 `/health/full` also checks the database; an outside uptime check uses it to report outages. Both answer the Spring Boot way:
 `{"status":"UP"}` with status 200, or `{"status":"DOWN"}` with status 503. Chosen on 2026-12-31: a
-standard convention is used before a personal choice.
+standard convention is used before a personal choice. The address stays `/health` rather than
+Spring's default `/actuator/health`, chosen on 2026-12-31: apps in any language can offer it.
 
 **The app refuses to start,** and the log says why, when:
 - a setting has an impossible value;
