@@ -52,7 +52,7 @@ test("/ answers 200 with the page", async () => {
 	assert.match(page, /<div id="root">/);
 });
 
-test("the script that the page names answers 200", async () => {
+test("the script that the page names answers 200 as JavaScript", async () => {
 	const pageResponse = await fetchFromApp("/");
 	const page = await pageResponse.text();
 	const scriptTagMatch = page.match(/<script [^>]*src="([^"]+)"/);
@@ -62,4 +62,6 @@ test("the script that the page names answers 200", async () => {
 	const response = await fetchFromApp(scriptPath);
 
 	assert.equal(response.status, 200);
+	const contentType = response.headers.get("content-type");
+	assert.match(contentType, /^text\/javascript\b/);
 });

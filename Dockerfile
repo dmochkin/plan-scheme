@@ -57,8 +57,9 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw --batch-mode package -Dmaven.test
 
 FROM eclipse-temurin:${TEMURIN_VERSION}-jre-resolute AS app
 # Not root, so that someone who breaks into the app can do less in the container.
-RUN useradd --system app
+RUN useradd --system --uid 999 app
 COPY --from=app-build /app/target/*.jar /app/app.jar
-USER app
+# By number, because Kubernetes cannot tell from a name that the user is not root.
+USER 999
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
