@@ -5,9 +5,11 @@
 #
 # This launcher is the only part that runs on your computer, and it should rarely change. It
 # sends a copy of the project into a container in the separate test virtual machine, and
-# scripts/test-in-vm.sh runs the test steps there. The launcher never runs, sources or reads
-# the answer of any other file of the project, so that an edit elsewhere cannot run a command
-# on your computer. Keep it that way.
+# scripts/test-in-vm.sh runs the test steps there.
+#
+# On your computer, the other files of the project are only copied: none of them is run or
+# read for what to do. So editing them cannot make this script run a command here. Keep it
+# that way.
 #
 # A CI runner has no such virtual machine. It is thrown away after the job, so there the
 # runner's own Docker is used.
@@ -77,10 +79,15 @@ socket_group=$("${docker_for_tests[@]}" run --rm \
   --volume "$docker_socket:$docker_socket" \
   "$test_runner_image" stat --format=%g "$docker_socket")
 
-# COPYFILE_DISABLE keeps macOS from adding its own metadata files to the copy.
+# Left out of the copy: files that may hold secrets, and the build results and installed
+# packages, which the containers make for themselves.
+left_out=(--exclude='.env*' --exclude=backend/target
+  --exclude=frontend/node_modules --exclude=frontend/dist)
+# COPYFILE_DISABLE and --no-xattrs keep macOS metadata out of the copy. The tar that unpacks
+# it would warn about each piece.
 unpack_and_test='mkdir "$HOME/project" && tar -xf - -C "$HOME/project" \
   && exec bash "$HOME/project/scripts/test-in-vm.sh"'
-COPYFILE_DISABLE=1 tar -cf - "${project_paths[@]}" |
+COPYFILE_DISABLE=1 tar --no-xattrs "${left_out[@]}" -cf - "${project_paths[@]}" |
   "${docker_for_tests[@]}" run --rm --interactive --init \
     --user node \
     --group-add "$socket_group" \
