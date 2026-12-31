@@ -16,13 +16,16 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 
-@Import({TestcontainersConfiguration.class, HealthWhenDownTests.FailingPart.class})
+@Import({
+  TestcontainersConfiguration.class,
+  HealthWhenDownTests.FailingHealthIndicatorConfiguration.class
+})
 @SpringBootTest
 @AutoConfigureMockMvc
 class HealthWhenDownTests {
 
   @TestConfiguration(proxyBeanMethods = false)
-  static class FailingPart {
+  static class FailingHealthIndicatorConfiguration {
 
     @Bean
     HealthIndicator failingHealthIndicator() {

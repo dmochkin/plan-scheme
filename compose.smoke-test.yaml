@@ -1,0 +1,11 @@
+# Used by scripts/check.sh together with compose.yaml: no ports are published, so it does not
+# collide with a running app, and the database is thrown away with its container.
+services:
+  app:
+    ports: !reset []
+
+  database:
+    ports: !reset []
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql/data

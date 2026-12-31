@@ -5,6 +5,8 @@ spring:
     hibernate:
       # Flyway alone changes tables; Hibernate only checks that they match the code.
       ddl-auto: validate
+    # Database reads happen in the code that answers a request, not while the answer is written.
+    open-in-view: false
 
 management:
   endpoints:

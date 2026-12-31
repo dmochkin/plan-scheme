@@ -1,6 +1,7 @@
 package ca.dimitrymochkin.planscheme;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
@@ -26,6 +28,9 @@ class HealthWithoutDatabaseTests {
   void healthStaysUpWithoutDatabase() throws Exception {
     database.stop();
 
-    mockMvc.perform(get("/health")).andExpect(status().isOk());
+    mockMvc
+        .perform(get("/health"))
+        .andExpect(status().isOk())
+        .andExpect(content().json("{\"status\":\"UP\"}", JsonCompareMode.STRICT));
   }
 }

@@ -1,5 +1,6 @@
 package ca.dimitrymochkin.planscheme;
 
+import java.util.Objects;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +13,12 @@ class TestcontainersConfiguration {
   @Bean
   @ServiceConnection
   PostgreSQLContainer postgresContainer() {
-    return new PostgreSQLContainer(DockerImageName.parse("postgres:17.9-trixie"));
+    return new PostgreSQLContainer(DockerImageName.parse(postgresImage()));
+  }
+
+  // scripts/check.sh passes on the image that compose.yaml pins.
+  private static String postgresImage() {
+    return Objects.requireNonNull(
+        System.getenv("POSTGRES_IMAGE"), "POSTGRES_IMAGE is not set; run scripts/check.sh");
   }
 }

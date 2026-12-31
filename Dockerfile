@@ -1,6 +1,8 @@
 # One build turns the page (frontend/) and the Java app (backend/) into one image.
 # The "checks" stages are what scripts/check.sh runs; the last stage is the app.
 
+ARG JDK_IMAGE=eclipse-temurin:25.0.5.1_2-jdk-resolute
+
 FROM node:26.15.1-trixie-slim AS page-dependencies
 WORKDIR /page
 RUN chown node:node /page
@@ -16,7 +18,7 @@ FROM page-dependencies AS page-build
 COPY --chown=node:node frontend/ ./
 RUN npm run build
 
-FROM eclipse-temurin:25.0.5.1_2-jdk-resolute AS java-checks
+FROM ${JDK_IMAGE} AS java-checks
 WORKDIR /app
 # The folders exist before the tests run so that the non-root user can write into them. A new
 # volume mounted on .m2 takes over its owner.
@@ -25,7 +27,7 @@ USER ubuntu
 COPY --chown=ubuntu:ubuntu backend/ ./
 CMD ["./mvnw", "--batch-mode", "spotless:check", "verify"]
 
-FROM eclipse-temurin:25.0.5.1_2-jdk-resolute AS app-build
+FROM ${JDK_IMAGE} AS app-build
 WORKDIR /app
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/.mvn .mvn
