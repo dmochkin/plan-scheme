@@ -26,6 +26,7 @@ class HealthTests {
 
   @Autowired private MockMvc mockMvc;
 
+  // A running app answers UP with 200, the Spring Boot convention that the design follows.
   @Test
   void healthAnswersUpWithStatus200() throws Exception {
     mockMvc
@@ -34,11 +35,13 @@ class HealthTests {
         .andExpect(content().json("{\"status\":\"UP\"}", JsonCompareMode.STRICT));
   }
 
+  // No liveness group, which would show up in the /health answer: Kubernetes uses /health itself.
   @Test
   void healthHasNoLivenessEndpoint() throws Exception {
     mockMvc.perform(get("/health/liveness")).andExpect(status().isNotFound());
   }
 
+  // No readiness group either, for the same reason: /health is the one check.
   @Test
   void healthHasNoReadinessEndpoint() throws Exception {
     mockMvc.perform(get("/health/readiness")).andExpect(status().isNotFound());
@@ -59,6 +62,8 @@ class HealthTests {
 
     @Autowired private MockMvc mockMvc;
 
+    // A failed check answers DOWN with 503, as the design states.
+    // The app has no check that can fail yet, so the test adds one.
     @Test
     void failingHealthIndicatorMakesHealthAnswerDownWithStatus503() throws Exception {
       mockMvc
@@ -76,6 +81,8 @@ class HealthTests {
     @Autowired private MockMvc mockMvc;
     @Autowired private PostgreSQLContainer database;
 
+    // Kubernetes restarts the app when /health fails,
+    // and a restart does not repair an unreachable database.
     @Test
     void healthStaysUpWithoutDatabase() throws Exception {
       database.stop();

@@ -36,6 +36,7 @@ async function waitUntilAppAnswers() {
 
 before(waitUntilAppAnswers);
 
+// The other checks never run the built image: it must start with a real database and be healthy.
 test("/health answers 200 UP", async () => {
 	const response = await fetchFromApp("/health");
 
@@ -44,6 +45,7 @@ test("/health answers 200 UP", async () => {
 	assert.deepEqual(health, { status: "UP" });
 });
 
+// Proves that the page's build ended up in the jar and that the image serves it.
 test("/ answers 200 with the page", async () => {
 	const response = await fetchFromApp("/");
 
@@ -52,6 +54,7 @@ test("/ answers 200 with the page", async () => {
 	assert.match(page, /<div id="root">/);
 });
 
+// Without its script the page stays blank, so the image must serve that file too.
 test("the script that the page names answers 200 as JavaScript", async () => {
 	const pageResponse = await fetchFromApp("/");
 	const page = await pageResponse.text();

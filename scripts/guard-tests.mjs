@@ -102,6 +102,7 @@ function runScript(
 	};
 }
 
+// The normal case: the guards must not stop a test machine that is set up safely.
 test("the launcher runs the tests when the test machine hides the home folder", () => {
 	const run = runScript("scripts/check.sh");
 
@@ -109,6 +110,7 @@ test("the launcher runs the tests when the test machine hides the home folder", 
 	assert.ok(run.calls.includes(testRun));
 });
 
+// Test code must not reach the computer's own Docker, only the virtual machine's.
 test("on a developer's computer every container runs on the test virtual machine", () => {
 	const run = runScript("scripts/check.sh", {}, { system: "Darwin" });
 
@@ -122,30 +124,35 @@ test("on a developer's computer every container runs on the test virtual machine
 	}
 });
 
+// The guard only protects if it asks about the real home folder.
 test("the launcher asks the test machine about the developer's home folder", () => {
 	const run = runScript("scripts/check.sh");
 
 	assert.match(run.probeCall, / sh \/test-vm\/home\/developer$/);
 });
 
+// The probe must see the machine's own files and must not be able to change them.
 test("the home folder probe looks at the test machine's root, read-only", () => {
 	const run = runScript("scripts/check.sh");
 
 	assert.ok(run.probeCall.includes("--volume /:/test-vm:ro "));
 });
 
+// A folder that a normal user may not look into would wrongly pass as hidden.
 test("the home folder probe runs as root", () => {
 	const run = runScript("scripts/check.sh");
 
 	assert.ok(run.probeCall.includes("--user 0 "));
 });
 
+// Containers run as a normal user unless the job needs root, and this one does not.
 test("the container that reads the socket's group runs as a normal user", () => {
 	const run = runScript("scripts/check.sh");
 
 	assert.ok(run.socketGroupCall.includes("--user node "));
 });
 
+// Colima shares the home folder by default, and whoever controls its Docker could read it.
 test("the launcher refuses a test machine that sees the home folder", () => {
 	const run = runScript("scripts/check.sh", {
 		STAND_IN_HOME_VISIBILITY: "visible",
@@ -156,6 +163,7 @@ test("the launcher refuses a test machine that sees the home folder", () => {
 	assert.ok(!run.calls.includes(socketVolume));
 });
 
+// The developer should learn from the message how to fix a stopped test machine.
 test("a test machine that does not answer comes with the advice to start it", () => {
 	const run = runScript("scripts/check.sh", { STAND_IN_INFO_STATUS: "1" });
 
@@ -165,6 +173,7 @@ test("a test machine that does not answer comes with the advice to start it", ()
 	assert.ok(!run.calls.includes("run "));
 });
 
+// CI has no Colima, so that advice would mislead.
 test("a CI runner whose Docker does not answer gets no advice about Colima", () => {
 	const run = runScript("scripts/check.sh", {
 		STAND_IN_CONTEXT_STATUS: "1",
@@ -177,12 +186,14 @@ test("a CI runner whose Docker does not answer gets no advice about Colima", () 
 	assert.doesNotMatch(run.errors, /colima/);
 });
 
+// Otherwise the pre-commit check and CI would pass a failing commit.
 test("the launcher fails when the test steps fail", () => {
 	const run = runScript("scripts/check.sh", { STAND_IN_TEST_STATUS: "3" });
 
 	assert.equal(run.status, 3);
 });
 
+// CI has no test machine, and its runner is thrown away after the job.
 test("a Linux CI runner without a test machine uses its own Docker", () => {
 	const run = runScript("scripts/check.sh", {
 		STAND_IN_CONTEXT_STATUS: "1",
@@ -194,6 +205,7 @@ test("a Linux CI runner without a test machine uses its own Docker", () => {
 	assert.ok(!run.calls.includes("--context colima-tests"));
 });
 
+// A variable set by hand on a developer's computer must not switch the protection off.
 test("the CI variable does not give the computer's Docker to the tests", () => {
 	const run = runScript(
 		"scripts/check.sh",
@@ -206,6 +218,7 @@ test("the CI variable does not give the computer's Docker to the tests", () => {
 	assert.ok(!run.calls.includes("run "));
 });
 
+// A developer's Linux computer is not thrown away like a CI runner, so it needs the machine.
 test("Linux without a test machine is refused outside CI", () => {
 	const run = runScript("scripts/check.sh", { STAND_IN_CONTEXT_STATUS: "1" });
 
@@ -214,6 +227,7 @@ test("Linux without a test machine is refused outside CI", () => {
 	assert.ok(!run.calls.includes("run "));
 });
 
+// Without this message a missing docker command is reported as a missing test machine.
 test("the launcher says when the docker command is missing", () => {
 	// Only what the launcher needs before it looks for docker.
 	const commands = newFolder();
@@ -225,6 +239,7 @@ test("the launcher says when the docker command is missing", () => {
 	assert.match(run.errors, /docker command is missing/);
 });
 
+// The tests run on the copy, so a source left out of it would go unchecked.
 test("the sources are copied to the test machine", () => {
 	const project = newProject();
 	writeProjectFile(project, "frontend/src/made-up.ts");
@@ -235,8 +250,11 @@ test("the sources are copied to the test machine", () => {
 });
 
 const leftOutFiles = [
+	// Java build results: the check's container builds its own.
 	"backend/target/made-up.txt",
+	// Packages installed on the computer: the check's container installs its own.
 	"frontend/node_modules/made-up.txt",
+	// An earlier page build: the check's container builds the page itself.
 	"frontend/dist/made-up.txt",
 	// The one environment file name that may be written here: it holds examples, not secrets.
 	"backend/.env.example",
@@ -253,6 +271,7 @@ for (const leftOutFile of leftOutFiles) {
 	});
 }
 
+// Test code can be edited freely and has internet access, so it gets only the listed paths.
 test("a folder that the launcher does not list stays out of the copy", () => {
 	const project = newProject();
 	writeProjectFile(project, "notes/made-up.txt");
@@ -263,6 +282,7 @@ test("a folder that the launcher does not list stays out of the copy", () => {
 	assert.ok(!run.copiedNames.includes("notes/made-up.txt"));
 });
 
+// A link must not bring a file from elsewhere on the computer into the test machine.
 test("a symbolic link is copied as a link, without the file behind it", () => {
 	const project = newProject();
 	const outsideFile = join(newFolder(), "outside.txt");
@@ -279,6 +299,7 @@ test("a symbolic link is copied as a link, without the file behind it", () => {
 
 const asTestRunner = { PLAN_SCHEME_TEST_RUNNER: "true" };
 
+// Every run tags its own images, so they would pile up on the test machine.
 test("the test steps remove this run's check images", () => {
 	const run = runScript("scripts/test-in-vm.sh", asTestRunner);
 
@@ -289,12 +310,14 @@ test("the test steps remove this run's check images", () => {
 	);
 });
 
+// Left behind, each run's containers and image would pile up too.
 test("the test steps remove the smoke test's containers and image", () => {
 	const run = runScript("scripts/test-in-vm.sh", asTestRunner);
 
 	assert.match(run.calls, / down --rmi local --remove-orphans$/m);
 });
 
+// A failure needs its logs to be understood, and cleaning up must not turn it into a pass.
 test("a failed smoke test shows the logs, cleans up and still fails", () => {
 	const run = runScript("scripts/test-in-vm.sh", {
 		...asTestRunner,
@@ -307,6 +330,7 @@ test("a failed smoke test shows the logs, cleans up and still fails", () => {
 	assert.match(run.calls, /^image rm --force /m);
 });
 
+// Stopping early must not leave images behind.
 test("a run that fails before the smoke test still removes its images", () => {
 	const run = runScript("scripts/test-in-vm.sh", {
 		...asTestRunner,
@@ -318,6 +342,7 @@ test("a run that fails before the smoke test still removes its images", () => {
 	assert.doesNotMatch(run.calls, / down /);
 });
 
+// Containers left running must not go unnoticed.
 test("containers that cannot be removed fail a run that otherwise passed", () => {
 	const run = runScript("scripts/test-in-vm.sh", {
 		...asTestRunner,
@@ -332,6 +357,7 @@ test("containers that cannot be removed fail a run that otherwise passed", () =>
 	assert.match(run.calls, /^image rm --force /m);
 });
 
+// Images left behind must not go unnoticed either.
 test("check images that cannot be removed fail a run that otherwise passed", () => {
 	const run = runScript("scripts/test-in-vm.sh", {
 		...asTestRunner,
@@ -342,6 +368,7 @@ test("check images that cannot be removed fail a run that otherwise passed", () 
 	assert.match(run.errors, /check images could not be removed/);
 });
 
+// The image is named in two files, and the checks must use the Node that builds the page.
 test("the launcher and the page's build use the same Node image", () => {
 	const launcher = readFileSync(
 		join(projectFolder, "scripts/check.sh"),
@@ -356,6 +383,7 @@ test("the launcher and the page's build use the same Node image", () => {
 	assert.equal(launcherImage, buildImage);
 });
 
+// Run directly on a developer's computer, the steps would control its own Docker.
 test("the test steps refuse to run without the launcher's variable", () => {
 	const run = runScript("scripts/test-in-vm.sh");
 
@@ -364,6 +392,7 @@ test("the test steps refuse to run without the launcher's variable", () => {
 	assert.equal(run.calls, "");
 });
 
+// A second guard: the variable alone, set by hand, must not be enough.
 test("the test steps refuse to run outside a container", () => {
 	// These tests run in a container, so a copy of the script looks for a marker file that
 	// is not there, as on a developer's computer.
