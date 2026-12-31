@@ -16,11 +16,22 @@ RUN npm ci --no-audit --no-fund
 
 FROM page-dependencies AS page-checks
 COPY --chown=node:node frontend/ ./
+# The smoke test is checked with the page's code style rules and run from this image.
+COPY --chown=node:node scripts/smoke-test.mjs ./
 CMD ["npm", "run", "check"]
 
 FROM page-dependencies AS page-build
 COPY --chown=node:node frontend/ ./
 RUN npm run build
+
+FROM ${JDK_IMAGE} AS maven-wrapper-settings
+WORKDIR /wrapper
+COPY backend/.mvn/wrapper/maven-wrapper.properties ./
+ARG MAVEN_TAR_SHA256
+# Fails the build when there is no line to replace: without one Maven would run unverified.
+RUN grep -q '^distributionSha256Sum=' maven-wrapper.properties \
+  && sed -i "s/^distributionSha256Sum=.*/distributionSha256Sum=${MAVEN_TAR_SHA256}/" \
+    maven-wrapper.properties
 
 FROM ${JDK_IMAGE} AS java-checks
 WORKDIR /app
@@ -29,18 +40,14 @@ WORKDIR /app
 RUN mkdir /home/ubuntu/.m2 && chown ubuntu:ubuntu /app /home/ubuntu/.m2
 USER ubuntu
 COPY --chown=ubuntu:ubuntu backend/ ./
-ARG MAVEN_TAR_SHA256
-RUN sed -i "s/^distributionSha256Sum=.*/distributionSha256Sum=${MAVEN_TAR_SHA256}/" \
-  .mvn/wrapper/maven-wrapper.properties
+COPY --chown=ubuntu:ubuntu --from=maven-wrapper-settings /wrapper/ .mvn/wrapper/
 CMD ["./mvnw", "--batch-mode", "spotless:check", "verify"]
 
 FROM ${JDK_IMAGE} AS app-build
 WORKDIR /app
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/.mvn .mvn
-ARG MAVEN_TAR_SHA256
-RUN sed -i "s/^distributionSha256Sum=.*/distributionSha256Sum=${MAVEN_TAR_SHA256}/" \
-  .mvn/wrapper/maven-wrapper.properties
+COPY --from=maven-wrapper-settings /wrapper/ .mvn/wrapper/
 COPY backend/src src
 COPY --from=page-build /page/dist src/main/resources/static
 # The tests need Docker, so they run in the java-checks stage instead.

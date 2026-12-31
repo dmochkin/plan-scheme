@@ -8,26 +8,30 @@ const startDeadline = Date.now() + 60_000;
 const requestLimitMs = 5_000;
 
 async function get(path) {
-  const response = await fetch(`${appUrl}${path}`, {
-    signal: AbortSignal.timeout(requestLimitMs),
-  });
-  assert.equal(response.status, 200, `status of ${path}`);
-  return response.text();
+	const response = await fetch(`${appUrl}${path}`, {
+		signal: AbortSignal.timeout(requestLimitMs),
+	});
+	assert.equal(response.status, 200, `status of ${path}`);
+	return response.text();
 }
 
 async function waitUntilAppAnswers() {
-  while (Date.now() < startDeadline) {
-    const timeLeftMs = Math.max(startDeadline - Date.now(), 0);
-    try {
-      await fetch(`${appUrl}/health`, {
-        signal: AbortSignal.timeout(Math.min(requestLimitMs, timeLeftMs)),
-      });
-      return;
-    } catch {
-      await sleep(500);
-    }
-  }
-  throw new Error("The app did not answer within 60 seconds.");
+	let lastError;
+	while (Date.now() < startDeadline) {
+		const timeLeftMs = Math.max(startDeadline - Date.now(), 0);
+		try {
+			await fetch(`${appUrl}/health`, {
+				signal: AbortSignal.timeout(Math.min(requestLimitMs, timeLeftMs)),
+			});
+			return;
+		} catch (error) {
+			lastError = error;
+			await sleep(500);
+		}
+	}
+	throw new Error("The app did not answer within 60 seconds.", {
+		cause: lastError,
+	});
 }
 
 await waitUntilAppAnswers();

@@ -12,3 +12,4 @@
 !frontend/src
 !frontend/tsconfig.json
 !frontend/vite.config.ts
+!scripts/smoke-test.mjs

@@ -16,10 +16,38 @@ test_vm_context="colima-tests"
 maven_cache_volume="plan-scheme-maven-cache"
 docker_socket="/var/run/docker.sock"
 
+page_checks_image="plan-scheme-page-checks"
+java_checks_image="plan-scheme-java-checks"
+# The check images also do small jobs besides the checks, so that no further image is needed.
+home_folder_probe_image="$page_checks_image"
+socket_group_probe_image="$java_checks_image"
+smoke_test_client_image="$page_checks_image"
+
+# Colima shares the home folder unless the virtual machine was created without it. Whoever
+# controls its Docker could then read the folder, so nothing gets that control before this.
+stop_if_test_vm_sees_home_folder() {
+  local vm_root_in_container="/test-vm"
+  local home_folder_in_container="$vm_root_in_container$HOME"
+  local print_visibility='if [ -e "$1" ]; then echo visible; else echo hidden; fi'
+  local home_folder_visibility
+
+  home_folder_visibility=$("${docker_for_tests[@]}" run --rm \
+    --volume "/:$vm_root_in_container:ro" \
+    "$home_folder_probe_image" \
+    sh -c "$print_visibility" sh "$home_folder_in_container")
+
+  if [ "$home_folder_visibility" != "hidden" ]; then
+    echo "The test virtual machine can see $HOME. Create it again with --mount none (README.md)." >&2
+    exit 1
+  fi
+}
+
 if docker context inspect "$test_vm_context" >/dev/null 2>&1; then
   docker_for_tests=(docker --context "$test_vm_context")
   runs_in_test_vm=true
-elif [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+elif [ "${GITHUB_ACTIONS:-}" = "true" ] && [ "$(uname -s)" = "Linux" ]; then
+  # GitHub's runners are Linux. The system is checked so that the variable alone can never
+  # hand a Mac's Docker Desktop to the tests.
   docker_for_tests=(docker)
   runs_in_test_vm=false
 else
@@ -32,30 +60,20 @@ if ! "${docker_for_tests[@]}" info >/dev/null 2>&1; then
 fi
 
 echo "Page: code style, TypeScript check and tests"
-"${docker_for_tests[@]}" build --quiet --target page-checks --tag plan-scheme-page-checks .
-
-# Colima shares the home folder unless the virtual machine was created without it. Whoever
-# controls its Docker could then read the folder, so nothing gets that control before this.
+"${docker_for_tests[@]}" build --quiet --target page-checks --tag "$page_checks_image" .
 if [ "$runs_in_test_vm" = true ]; then
-  home_in_test_vm=$("${docker_for_tests[@]}" run --rm --volume /:/test-vm:ro \
-    plan-scheme-page-checks \
-    sh -c 'if [ -e "/test-vm$1" ]; then echo visible; else echo hidden; fi' sh "$HOME")
-  if [ "$home_in_test_vm" != "hidden" ]; then
-    echo "The test virtual machine can see $HOME. Create it again with --mount none (README.md)." >&2
-    exit 1
-  fi
+  stop_if_test_vm_sees_home_folder
 fi
-
-"${docker_for_tests[@]}" run --rm plan-scheme-page-checks
+"${docker_for_tests[@]}" run --rm "$page_checks_image"
 
 echo "Java app: code style and tests"
-"${docker_for_tests[@]}" build --quiet --target java-checks --tag plan-scheme-java-checks .
+"${docker_for_tests[@]}" build --quiet --target java-checks --tag "$java_checks_image" .
 # compose.yaml is where the database's version is pinned.
 postgres_image=$("${docker_for_tests[@]}" compose --file compose.yaml config --images database)
 # The tests run as a normal user, who needs the socket's group to use Docker.
 socket_group=$("${docker_for_tests[@]}" run --rm \
   --volume "$docker_socket:$docker_socket" \
-  plan-scheme-java-checks stat --format=%g "$docker_socket")
+  "$socket_group_probe_image" stat --format=%g "$docker_socket")
 # With the host's network the tests reach their Postgres on localhost.
 "${docker_for_tests[@]}" run --rm \
   --network host \
@@ -64,7 +82,7 @@ socket_group=$("${docker_for_tests[@]}" run --rm \
   --volume "$maven_cache_volume:/home/ubuntu/.m2" \
   --env TESTCONTAINERS_HOST_OVERRIDE=localhost \
   --env POSTGRES_IMAGE="$postgres_image" \
-  plan-scheme-java-checks
+  "$java_checks_image"
 
 echo "Whole app: the built image serves the page and answers /health"
 smoke_test_project="plan-scheme-smoke-test"
@@ -86,6 +104,6 @@ finish_smoke_test() {
 trap finish_smoke_test EXIT
 
 "${smoke_test_compose[@]}" up --build --detach
-"${docker_for_tests[@]}" run --rm --interactive \
+"${docker_for_tests[@]}" run --rm \
   --network "${smoke_test_project}_default" \
-  plan-scheme-page-checks node --input-type=module - <scripts/smoke-test.mjs
+  "$smoke_test_client_image" node smoke-test.mjs
