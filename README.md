@@ -22,7 +22,8 @@ Postgres on port 5432. This is development mode, for your own computer only.
 To run the tests and code style checks, and to check that the built app answers, use
 `bash scripts/check.sh`. It needs a separate
 [Colima](https://github.com/abiosoft/colima) virtual machine for the tests, created once with
-`colima start tests --cpus 4 --memory 4 --vz-rosetta --mount none --activate=false`.
+`colima start tests --cpus 4 --memory 4 --vz-rosetta --mount none --activate=false`. The checks refuse a
+machine that can see your home folder; `colima delete tests` removes it with everything in it.
 
 ## Why
 Calendars and tasks live in different apps and accounts, so events get missed and tasks slip.

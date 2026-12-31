@@ -23,7 +23,8 @@ services:
     volumes:
       - database-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U plan_scheme -d plan_scheme"]
+      # Over TCP: while Postgres sets itself up, it already answers on its local socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U plan_scheme -d plan_scheme"]
       interval: 2s
       timeout: 5s
       retries: 30

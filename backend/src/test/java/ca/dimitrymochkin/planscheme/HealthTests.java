@@ -26,4 +26,10 @@ class HealthTests {
         .andExpect(status().isOk())
         .andExpect(content().json("{\"status\":\"UP\"}", JsonCompareMode.STRICT));
   }
+
+  @Test
+  void healthHasNoSeparateProbeEndpoints() throws Exception {
+    mockMvc.perform(get("/health/liveness")).andExpect(status().isNotFound());
+    mockMvc.perform(get("/health/readiness")).andExpect(status().isNotFound());
+  }
 }

@@ -23,7 +23,7 @@ elif [ "${GITHUB_ACTIONS:-}" = "true" ]; then
   docker_for_tests=(docker)
   runs_in_test_vm=false
 else
-  echo "The test virtual machine is missing (Docker context $test_vm_context). See the runbook." >&2
+  echo "The test virtual machine is missing (Docker context $test_vm_context). README.md says how to create it." >&2
   exit 1
 fi
 if ! "${docker_for_tests[@]}" info >/dev/null 2>&1; then
@@ -41,7 +41,7 @@ if [ "$runs_in_test_vm" = true ]; then
     plan-scheme-page-checks \
     sh -c 'if [ -e "/test-vm$1" ]; then echo visible; else echo hidden; fi' sh "$HOME")
   if [ "$home_in_test_vm" != "hidden" ]; then
-    echo "The test virtual machine can see $HOME. Create it again with --mount none (runbook)." >&2
+    echo "The test virtual machine can see $HOME. Create it again with --mount none (README.md)." >&2
     exit 1
   fi
 fi
@@ -68,18 +68,24 @@ socket_group=$("${docker_for_tests[@]}" run --rm \
 
 echo "Whole app: the built image serves the page and answers /health"
 smoke_test_project="plan-scheme-smoke-test"
-smoke_test=("${docker_for_tests[@]}" compose --project-name "$smoke_test_project"
+smoke_test_compose=("${docker_for_tests[@]}" compose --project-name "$smoke_test_project"
   --file compose.yaml --file compose.smoke-test.yaml)
 
-remove_smoke_test() {
-  "${smoke_test[@]}" down --remove-orphans >/dev/null 2>&1
+# Runs however the script ends from here on, so that a failed start also shows its logs.
+finish_smoke_test() {
+  local exit_status=$?
+  if [ "$exit_status" -ne 0 ]; then
+    "${smoke_test_compose[@]}" logs >&2 || echo "The smoke test's logs could not be read." >&2
+  fi
+  if ! "${smoke_test_compose[@]}" down --remove-orphans; then
+    echo "The containers of the Compose project $smoke_test_project could not be removed." >&2
+    exit_status=1
+  fi
+  exit "$exit_status"
 }
-trap remove_smoke_test EXIT
+trap finish_smoke_test EXIT
 
-"${smoke_test[@]}" up --build --detach
-if ! "${docker_for_tests[@]}" run --rm --interactive \
+"${smoke_test_compose[@]}" up --build --detach
+"${docker_for_tests[@]}" run --rm --interactive \
   --network "${smoke_test_project}_default" \
-  plan-scheme-page-checks node --input-type=module - <scripts/smoke-test.mjs; then
-  "${smoke_test[@]}" logs app >&2
-  exit 1
-fi
+  plan-scheme-page-checks node --input-type=module - <scripts/smoke-test.mjs

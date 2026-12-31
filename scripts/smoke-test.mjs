@@ -5,17 +5,23 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const appUrl = "http://app:8080";
 const startDeadline = Date.now() + 60_000;
+const requestLimitMs = 5_000;
 
 async function get(path) {
-  const response = await fetch(`${appUrl}${path}`);
+  const response = await fetch(`${appUrl}${path}`, {
+    signal: AbortSignal.timeout(requestLimitMs),
+  });
   assert.equal(response.status, 200, `status of ${path}`);
   return response.text();
 }
 
 async function waitUntilAppAnswers() {
   while (Date.now() < startDeadline) {
+    const timeLeftMs = Math.max(startDeadline - Date.now(), 0);
     try {
-      await fetch(`${appUrl}/health`);
+      await fetch(`${appUrl}/health`, {
+        signal: AbortSignal.timeout(Math.min(requestLimitMs, timeLeftMs)),
+      });
       return;
     } catch {
       await sleep(500);
