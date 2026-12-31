@@ -1,5 +1,5 @@
-// Tests of the guards in scripts/check.sh and scripts/test-in-vm.sh. A stand-in takes the place of
-// docker, so they show what the scripts would ask Docker to do.
+// Tests of the guards and the clean-up in scripts/check.sh and scripts/test-in-vm.sh. A stand-in
+// takes the place of docker, so they show what the scripts would ask Docker to do.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -68,6 +68,10 @@ function runScript(
 	const unameStandIn = join(folder, "uname");
 	writeFileSync(unameStandIn, `#!/bin/sh\necho ${system}\n`);
 	chmodSync(unameStandIn, 0o755);
+	// The test steps start these tests with node; inside a test that must do nothing.
+	const nodeStandIn = join(folder, "node");
+	writeFileSync(nodeStandIn, "#!/bin/sh\n");
+	chmodSync(nodeStandIn, 0o755);
 	const callsFile = join(folder, "calls");
 	writeFileSync(callsFile, "");
 	const copyFile = join(folder, "copy.tar");
@@ -103,6 +107,19 @@ test("the launcher runs the tests when the test machine hides the home folder", 
 
 	assert.equal(run.status, 0, run.errors);
 	assert.ok(run.calls.includes(testRun));
+});
+
+test("on a developer's computer every container runs on the test virtual machine", () => {
+	const run = runScript("scripts/check.sh", {}, { system: "Darwin" });
+
+	const runCalls = run.calls
+		.split("\n")
+		.filter((call) => / run /.test(` ${call}`));
+	// The home folder probe, the socket's group and the test steps.
+	assert.equal(runCalls.length, 3);
+	for (const call of runCalls) {
+		assert.match(call, /^--context colima-tests run /);
+	}
 });
 
 test("the launcher asks the test machine about the developer's home folder", () => {
@@ -258,6 +275,61 @@ test("a symbolic link is copied as a link, without the file behind it", () => {
 		line.includes("frontend/link"),
 	);
 	assert.match(linkLine, /^l.* -> .*outside\.txt$/);
+});
+
+const asTestRunner = { PLAN_SCHEME_TEST_RUNNER: "true" };
+
+test("the test steps remove this run's check images", () => {
+	const run = runScript("scripts/test-in-vm.sh", asTestRunner);
+
+	assert.equal(run.status, 0, run.errors);
+	assert.match(
+		run.calls,
+		/^image rm --force plan-scheme-page-checks:\S+ plan-scheme-java-checks:\S+$/m,
+	);
+});
+
+test("the test steps remove the smoke test's containers and image", () => {
+	const run = runScript("scripts/test-in-vm.sh", asTestRunner);
+
+	assert.match(run.calls, / down --rmi local --remove-orphans$/m);
+});
+
+test("a failed smoke test shows the logs, cleans up and still fails", () => {
+	const run = runScript("scripts/test-in-vm.sh", {
+		...asTestRunner,
+		STAND_IN_SMOKE_TEST_STATUS: "3",
+	});
+
+	assert.equal(run.status, 3);
+	assert.match(run.calls, / logs$/m);
+	assert.match(run.calls, / down --rmi local --remove-orphans$/m);
+	assert.match(run.calls, /^image rm --force /m);
+});
+
+test("a run that fails before the smoke test still removes its images", () => {
+	const run = runScript("scripts/test-in-vm.sh", {
+		...asTestRunner,
+		STAND_IN_BUILD_STATUS: "3",
+	});
+
+	assert.equal(run.status, 3);
+	assert.match(run.calls, /^image rm --force /m);
+	assert.doesNotMatch(run.calls, / down /);
+});
+
+test("the launcher and the page's build use the same Node image", () => {
+	const launcher = readFileSync(
+		join(projectFolder, "scripts/check.sh"),
+		"utf8",
+	);
+	const dockerfile = readFileSync(join(projectFolder, "Dockerfile"), "utf8");
+
+	const launcherImage = launcher.match(/^test_runner_image="(.+)"$/m)?.[1];
+	const buildImage = dockerfile.match(/^FROM (node:\S+) AS /m)?.[1];
+
+	assert.ok(launcherImage);
+	assert.equal(launcherImage, buildImage);
 });
 
 test("the test steps refuse to run without the launcher's variable", () => {
