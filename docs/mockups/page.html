@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan-Scheme page mockup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Oxanium:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--ground:#bcd8e8;--panel:#fffefb;--raised:#e6f1f6;--line:#c3d3de;--ink:#2e2a45;--soft:#5d5a75;--cyan:#1d6f79;--pink:#d9577f;--yellow:#855400;--mark:#ffdc6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#8fb4c9;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column}
+h2{font:600 19px/1.2 Oxanium,Figtree,sans-serif;margin:0}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:8px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* Mockup controls: not part of the app */
+#controls{background:#fff;color:#1c1c1c;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:14px;color-scheme:light}
+#controls label{display:flex;gap:8px;align-items:center}
+#controls select{height:36px;border:1px solid #999;border-radius:6px;background:#fff;padding:0 8px;font-size:16px}
+
+/* The app */
+#app{container-type:inline-size;position:relative;flex:1;width:100%;margin-inline:auto;background:var(--ground);overflow:hidden auto}
+#app.phone{max-width:412px}
+#page{position:relative;min-height:100%;padding-bottom:190px}
+#scene{position:absolute;inset:auto 0 0;height:230px;width:100%;opacity:.5}
+#bar{position:relative;display:flex;align-items:center;gap:4px;padding:6px 16px;border-bottom:1px solid var(--line)}
+#bar b{font:600 18px/1 Oxanium,sans-serif;margin-left:8px}
+#bar span{margin-left:auto}
+.icon{width:44px;height:44px;display:grid;place-items:center;position:relative;color:var(--soft)}
+.icon:hover{background:var(--raised);color:var(--ink)}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon:disabled{opacity:.35;cursor:default}
+#add{position:absolute;top:20px;right:16px;z-index:1;background:var(--raised);color:var(--cyan);display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;font-weight:600}
+#add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+main.bare{padding-top:80px}#headsup>header{padding-right:124px}
+.count{position:absolute;top:3px;right:2px;background:var(--mark);color:var(--ink);font-size:13px;line-height:18px;min-width:18px;border-radius:9px;font-weight:600}
+main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@container (min-width:800px){main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;padding:24px}#headsup{grid-column:1/-1}#add{top:24px;right:24px}main.bare{padding-top:84px}.line{font-size:20px}}
+.widget{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px}
+#headsup{background:none;border-color:transparent;padding-block:4px 8px}
+.widget>header{display:flex;align-items:center;gap:4px;min-height:44px}
+.widget>header>.icon{margin-left:auto}
+#headsup h2{color:var(--pink)}
+.line{margin:4px 0;font-size:18px;line-height:1.4}
+#headsup.stale{border-color:var(--yellow)}
+.warn{color:var(--yellow);margin:8px 0 0}
+.tabs{display:flex;gap:4px;margin:4px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{height:44px;padding:0 14px;color:var(--soft);border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pink);font-weight:600}
+.day{color:var(--cyan);font-weight:600;margin:14px 0 4px}
+.row{display:flex;gap:12px;align-items:flex-start;border:1px solid transparent;border-radius:8px;padding:2px 8px;margin:2px -8px}
+.row:hover{background:var(--raised)}
+.row>button.open{flex:1;text-align:left;padding:8px 0;min-height:44px}
+.time{display:inline-block;width:112px;color:var(--soft);font-variant-numeric:tabular-nums}
+.small{display:block;font-size:14px;color:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);margin-right:12px}
+.tag::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.holiday{color:var(--soft);padding:6px 0}
+.check{width:44px;height:44px;margin:0 -10px;display:grid;place-items:center;flex:none}
+.check i{width:20px;height:20px;border:2px solid var(--soft);border-radius:6px;display:grid;place-items:center;font:600 14px/1 sans-serif;color:#fff}
+.done .check i{background:var(--cyan);border-color:var(--cyan)}
+.done .title{text-decoration:line-through;color:var(--soft)}
+.late{border-color:var(--yellow);margin-block:6px}
+.late .small{color:var(--yellow)}
+.sub{margin-left:28px}
+.broken{border:1px dashed #8d86a3;opacity:.55;margin-block:6px}
+.later{width:100%;min-height:44px;text-align:left;color:var(--cyan);margin-top:8px}
+.stop{display:flex;align-items:center;gap:12px;background:var(--raised);border-radius:8px;padding:6px 6px 6px 12px;margin-bottom:10px}
+.stop button,.main{margin-left:auto;background:var(--cyan);color:#fff;font-weight:600;min-height:44px;padding:0 16px}
+.old{opacity:.4;filter:grayscale(1)}
+.note{background:var(--raised);border-radius:8px;padding:10px 12px;margin:4px 0 10px;font-size:15px}
+.glass{width:44px;height:44px;display:grid;place-items:center}
+.glass svg{width:22px;height:26px;}
+/* Loaded: the paw prints fade and a happy cat takes their place */
+.loaded{display:grid;animation:fade 1.4s var(--e) ease-in forwards}
+.loaded svg{grid-area:1/1;animation:none}
+.loaded svg:first-child{animation:leave .35s var(--e) ease-in forwards}
+.loaded .tick{width:24px;height:24px;animation:arrive .35s calc(.3s + var(--e)) ease-out both}
+@keyframes leave{to{transform:rotate(180deg) scale(.3);opacity:0}}
+@keyframes arrive{from{transform:scale(.3);opacity:0}60%{transform:scale(1.2);opacity:1}}
+@keyframes fade{0%,70%{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.glass svg,.loaded .tick{animation:none}.loaded svg:first-child{display:none}}
+.modified{color:#fff!important;background:var(--cyan)!important}
+#hello{position:relative;padding:18px 20px;width:min(340px,100%);margin:0 0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#hello::before{content:"";position:absolute;right:14px;top:-9px;width:16px;height:16px;background:var(--panel);border:solid var(--line);border-width:1px 0 0 1px;transform:rotate(45deg)}
+#hello p{margin:4px 0 0;color:var(--soft)}
+.lost #page{filter:blur(7px)}
+#gone{position:absolute;inset:0;display:none;place-content:center;text-align:center;gap:14px;padding:24px}
+.lost #gone{display:grid}
+#gone .main{margin:auto}
+.wait{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);color:var(--ink);font-weight:600;cursor:default}.wait .glass{width:22px;height:26px}
+summary .glass{width:26px;height:26px;margin-left:auto}summary .glass+.small:last-child{margin-left:0}
+dialog{width:min(440px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px 20px}
+dialog::backdrop{background:#2e2a4599}
+dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+dialog dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0 0 16px}
+dt{color:var(--soft)}dd{margin:0}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 8px;text-align:left;border-top:1px solid var(--line);border-radius:0}
+.item>:last-child:not(:first-child){margin-left:auto}.item>.quiet+.quiet:last-child{margin-left:0}.item>span:has(+.quiet+.quiet){margin-right:auto}
+button.item:hover{background:var(--raised)}
+.item input{flex:none;width:22px;height:22px;accent-color:var(--cyan)}
+.item .time{width:130px}
+.item .text{width:min(230px,60%);height:40px;margin:4px 0;font:inherit;color:var(--ink);background:#fff;border:1px solid #8b94a8;border-radius:6px;padding:0 10px}
+dialog:focus{outline:0}
+/* Long lists scroll inside the window; its title and buttons stay in sight */
+dialog[open]{display:flex;flex-direction:column;max-height:85vh}
+dialog>header,dialog>.acts{flex:none}
+.body{overflow-y:auto;overscroll-behavior:contain;margin-right:-10px;padding-right:10px}
+summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border:solid var(--cyan);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px}
+details[open]>summary::before{transform:rotate(45deg)}
+summary>.small:last-child{margin-left:auto;text-align:right;flex:none}
+.quiet{border:1px solid var(--line);min-height:44px;padding:0 14px}
+.part{padding:5px 0}.part+.part{border-top:1px solid var(--line)}.part h3{margin:0;font-size:17px}.part .item{border:0;padding:0;min-height:40px}.part .item .small,summary .small{line-height:1.25}
+.group{position:relative}.group .head{margin:0;min-height:44px;display:flex;align-items:center}.group summary{padding-right:66px}
+.group>.all{position:absolute;top:13px;right:0;height:28px;width:54px;border:1px solid var(--line);color:var(--cyan);font-size:14px;font-weight:600}.group>.all:hover{background:var(--raised)}
+.group .item+.item{border-top:1px solid var(--line)}.group .item{padding:5px 0}.group .item input{margin:0 16px 0 0}.group .head,.group summary{font-weight:600}.group summary .small{font-weight:400}
+@media (pointer:coarse){.part .item{min-height:44px}.group>.all{height:44px;top:5px}}
+.part p{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}.acts .main{margin:0}
+
+/* Paper on a blue wall, drawn with ink outlines */
+.widget,dialog{border:2px solid var(--ink)}.widget{border-radius:16px}
+#bar{border-bottom:2px solid var(--ink);background:var(--panel)}
+#bar b{display:flex;align-items:center;gap:8px}#bar b svg{width:28px;height:26px}
+#add{background:var(--panel);border:2px solid var(--ink);color:var(--ink)}#add:hover{background:var(--raised)}
+.late{background:var(--mark);border-color:transparent}.late:hover{background:#ffd34a}.late .small{color:var(--ink);font-weight:600}.late .tag{color:var(--ink)}.late .check i{border-color:var(--ink)}
+.broken{border-color:#5d5a75;opacity:.65}
+#scene{opacity:1;height:200px}#page{padding-bottom:200px}
+/* The notebook the cat writes in */
+.paper{position:relative;padding:8px 16px 14px 44px!important;border:2px solid var(--ink)!important;border-radius:6px 16px 16px 6px!important;
+  background:radial-gradient(circle at 14px 16px,var(--ground) 0 4px,var(--ink) 4.5px 5.500px,transparent 6px) 0 0/28px 32px repeat-y,
+  linear-gradient(90deg,transparent 33px,#f0a9bd 33px 34.500px,transparent 35px),
+  repeating-linear-gradient(transparent 0 31px,#cfe0ea 31px 32px) 0 -4px,var(--panel)!important}
+#headsup.paper{margin-top:88px}
+#headsup.paper>header{padding-right:0;min-height:52px}
+#headsup h2{color:var(--ink);font-size:22px}
+.paper .line,.paper p{margin:0;line-height:32px}
+#headsup.stale{background-color:#fff6d6!important}
+.warn{font-weight:600}
+.old{opacity:.5}
+.cat{position:absolute;right:112px;top:-89px;width:187px;height:166px;pointer-events:none;overflow:visible}
+#hello.paper{width:min(460px,100%);margin:48px auto 0 0}#hello::before{display:none}#hello h2{line-height:32px;padding-top:44px}
+#hello .cat{right:auto;left:96px}
+@container (min-width:800px){.cat{right:190px;top:-122px;width:260px;height:230px}#headsup.paper{margin-top:104px;padding-left:60px!important;padding-bottom:18px!important}#hello.paper{margin-top:48px}#hello .cat{left:150px}#hello h2{padding-top:72px}}
+.out #bar .icon{display:none}#bar{min-height:58px}
+#hello.door{grid-column:1/-1;margin:112px auto 0;padding-bottom:22px!important}#hello.door .cat{left:auto;right:64px}.door p{line-height:32px}.door a{color:var(--cyan)}
+.google{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;margin:12px 0 8px;padding:0 16px;background:#fff;color:#1f1f1f;border:1px solid #747775;font-weight:600}.google:hover{background:#f2f6f8}.google svg{width:20px;height:20px}
+@container (min-width:800px){#hello.door{margin-top:150px;padding-left:60px!important}}
+.tail{transform-origin:226px 122px;animation:sway 5s ease-in-out infinite}
+.lids{transform-box:fill-box;transform-origin:50% 0;animation:blink 6s infinite}
+.busy .arm{animation:write .5s ease-in-out infinite alternate}
+.busy .ink{stroke-dasharray:100;animation:ink 2s linear infinite}
+@keyframes sway{50%{transform:rotate(9deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(2.300)}}
+@keyframes write{from{transform:translate(-5px,1px)}to{transform:translate(3px,-2px)}}
+@keyframes ink{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#gone>div{display:grid;gap:14px;padding:22px 26px;background:var(--panel);border:2px solid var(--ink);border-radius:16px}
+@media(prefers-reduced-motion:reduce){.cat *{animation:none!important}}
+.glass{width:62px}.glass svg.paws{width:54px;height:30px;animation:none}.wait .glass{width:46px;height:26px}.wait .glass svg.paws{width:46px;height:26px}summary .glass{width:54px;height:30px}
+.paws g{opacity:.12}.p1{animation:paw1 2s infinite}.p2{animation:paw2 2s infinite}.p3{animation:paw3 2s infinite}
+@keyframes paw1{0%{opacity:.12}8%,80%{opacity:1}95%,100%{opacity:.12}}
+@keyframes paw2{0%,25%{opacity:.12}33%,80%{opacity:1}95%,100%{opacity:.12}}
+@keyframes paw3{0%,50%{opacity:.12}58%,80%{opacity:1}95%,100%{opacity:.12}}
+.loaded .paws g{animation:none;opacity:1}.loaded svg.paws{animation:walked .35s var(--e) ease-in forwards}.loaded .tick{width:30px;height:28px;place-self:center}
+@container (max-width:799px){.paper .glass{width:48px;transform:translateY(-8px)}.paper .glass svg.paws{width:44px;height:25px}}
+@keyframes walked{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.paws g{animation:none!important;opacity:1}.loaded .paws{display:none}}
+</style>
+</head>
+<body>
+<div id="controls">
+  <strong>Mockup controls</strong>
+  <label for="state">Show
+    <select id="state">
+      <option value="normal">All three widgets</option>
+      <option value="empty">Empty page</option>
+      <option value="loading">Loading</option>
+      <option value="failed">Calendar failed to load</option>
+      <option value="broken">One account lost its connection</option>
+      <option value="broken3">3 accounts lost their connection</option>
+      <option value="brokenall">All accounts lost their connection</option>
+      <option value="lost">Server lost for 10 minutes</option>
+      <option value="signin">Sign-in page</option>
+      <option value="busy">Sign-in: too many tries</option>
+      <option value="again">Sign-in has ended</option>
+      <option value="off">Disabled account</option>
+    </select></label>
+  <label for="size">Screen
+    <select id="size"><option value="desktop">Desktop</option><option value="phone">Phone</option></select></label>
+  <label for="many">Accounts
+    <select id="many"><option>3</option><option>11</option></select></label>
+  <span>All events and tasks are made up.</span>
+</div>
+
+<div id="app">
+  <div id="page">
+    <svg id="scene" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect y="150" width="1200" height="50" fill="#8fb4c9"/><path d="M0 150h1200" stroke="#2e2a45" stroke-width="2"/>
+      <g stroke="#2e2a45" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M520 150c-14-52 24-84 74-84 54 0 88 34 82 84z" fill="#eb9a5f"/>
+        <path d="M588 68c6 10 6 18 2 27M612 69c4 10 4 18-1 27M636 78c2 9 0 16-6 23" fill="none" stroke="#b9642f" stroke-width="5"/>
+        <path d="M672 138c14 14-10 20-40 16-30-3-60-4-88-1" fill="none" stroke="#2e2a45" stroke-width="19"/><path d="M672 138c14 14-10 20-40 16-30-3-60-4-88-1" fill="none" stroke="#eb9a5f" stroke-width="14"/>
+        <path d="M500 118l-3-27 21 11c9-4 20-4 29 0l20-12-1 28c7 20-8 36-33 36s-41-15-33-36z" fill="#eb9a5f"/>
+        <path d="M511 126q6 6 12 0M541 126q6 6 12 0" fill="none"/><path d="M529 134h6l-3 4z" fill="#d9577f" stroke-width="1.500"/><path d="M532 138q-4 6-9 3M532 138q4 6 9 3" fill="none" stroke-width="2"/>
+        <circle cx="762" cy="130" r="22" fill="#e58aa5"/><path d="M744 120q18-10 34 4M742 132q20-8 40 6M752 148q2-24 18-37M782 142c30 16 50 2 74 9" fill="none" stroke-width="2"/>
+      </g>
+      <g font-family="Oxanium,sans-serif" font-weight="600" fill="#2e2a45"><text x="556" y="84" font-size="16" transform="translate(-70 0)">z</text><text x="472" y="62" font-size="22">z</text></g>
+    </svg>
+    <div id="bar">
+      <b><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M3 13L2 2l8 4c3-1 5-1 8 0l8-4-1 11c1 7-4 11-11 11S2 20 3 13z" fill="#2e2a45"/></svg>Plan-Scheme</b><span></span>
+      <button class="icon" id="admin" aria-label="Admin panel, 3 accounts waiting" title="Admin panel (admins only)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/></svg><span class="count">3</span></button>
+      <button class="icon" id="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="icon" id="refresh" aria-label="Refresh all widgets" title="Refresh all widgets"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 4L20 15M20 20v-5h-5"/></svg></button>
+    </div>
+    <div id="content"></div>
+  </div>
+  <div id="gone"><div><h2>The connection to Plan-Scheme was lost</h2><button class="main" id="again">Refresh</button></div></div>
+</div>
+<dialog id="box" tabindex="-1"></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id)
+const NAMES={headsup:'Heads-up',calendar:'Calendar',tasks:'Tasks'}
+// Label: optional name the user gave the account; without one the email shows in the widgets
+const ACCOUNTS=[{email:'you@example.com',label:'Personal'},{email:'family@example.com',label:'Family'},{email:'work@example.com',label:''}]
+const SOURCES={personal:{acc:0,name:'Main calendar',c:'#84d2dc'},family:{acc:1,name:'Main calendar',c:'#dd93c3'},kids:{acc:1,name:'Kids',c:'#7fa8e8',extra:1},work:{acc:2,name:'Main calendar',c:'#a894ea'},hockey:{name:'Hockey',c:'#8fcfa5'}}
+const live=()=>ACCOUNTS.filter(a=>!a.gone)
+const here=s=>SOURCES[s].acc===undefined||!ACCOUNTS[SOURCES[s].acc].gone
+const accName=a=>a.label||a.email
+const srcName=s=>{const x=SOURCES[s];return x.acc===undefined?x.name:accName(ACCOUNTS[x.acc])+(x.extra?' · '+x.name:'')}
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';')
+const HINTS=[
+  {text:'Flight to Halifax tomorrow at 7:00: pack tonight.',from:[]},
+  {text:'You are free until 13:30: a good time to pick up the prescription.',from:['rx']},
+  {text:'Car insurance is overdue, and 14:30 to 18:00 is open.',from:['car']},
+  {text:'The bike brake is stuck: start by looking up which pads fit.',from:['bike']}]
+const EVENTS={
+  today:[['',[
+    {t:'All day',n:'Grandparents visiting',s:['family'],w:'December 26–27',p:'Home'},
+    {t:'10:00–11:00',n:'Swimming lesson',s:['kids','personal'],p:'Community pool'},
+    {t:'13:30–14:30',n:'Lunch with Priya',s:['personal'],p:'Queen Street'},
+    {t:'18:00–19:30',n:'Dinner at Marco’s',s:['family'],p:'Marco’s place'},
+    {t:'22:00–02:00',n:'Server maintenance',s:['work'],w:'December 27, 22:00 – December 28, 02:00',p:''}]]],
+  upcoming:[
+    ['Today, Sunday, December 27',[{t:'13:30–14:30',n:'Lunch with Priya',s:['personal'],p:'Queen Street'},{t:'18:00–19:30',n:'Dinner at Marco’s',s:['family'],p:'Marco’s place'},{t:'22:00–02:00',n:'Server maintenance',s:['work'],p:''}]],
+    ['Monday, December 28',[{t:'07:00–10:05',n:'Flight to Halifax',s:['personal'],p:'Pearson Airport'}]],
+    ['Tuesday, December 29',[{t:'19:00–21:00',n:'Home game',s:['hockey'],p:'City arena',ics:1}]],
+    ['Thursday, December 31',[{h:'New Year’s Eve'}]],
+    ['Friday, January 1',[{h:'New Year’s Day'}]],
+    ['Saturday, January 2',[{t:'11:00–12:00',n:'Skating',s:['family'],p:'City Hall rink'}]]]}
+const TASKS={
+  today:[{id:'car',n:'Renew car insurance',d:'December 22',late:'overdue',s:'personal'},{id:'rx',n:'Pick up the prescription',d:'December 27',s:'personal'},
+    {id:'dinner',n:'Plan New Year’s dinner',d:'December 27',s:'family'},{id:'food',n:'Order the groceries',sub:'dinner',s:'family'},{id:'sam',n:'Invite Sam',sub:'dinner',s:'family'},{id:'plants',n:'Water the plants',d:'December 27',s:'personal'}],
+  upcoming:[{id:'time',n:'Send the timesheet',d:'Tuesday, December 29',s:'work',show:1},{id:'trip',n:'Unpack and do laundry',d:'Sunday, January 3',s:'personal',show:1}],
+  Anytime:[{id:'bike',n:'Fix the bike brake',late:'untouched for 3 weeks',s:'personal'},{id:'pics',n:'Sort the summer photos',late:'untouched for 1 week',s:'family'},{id:'book',n:'Return the library book',s:'personal'}]}
+const LATER=[['Book the summer camp','January 11'],['Change the furnace filter','January 15'],['Renew the passport','February 2'],['File the taxes','April 30']]
+const all=Object.values(TASKS).flat()
+const st={join:new Set(),lost:new Set(),free:['09:00','21:00'],widgets:['headsup','calendar','tasks'],calTab:'today',taskTab:'today',done:new Set(['plants']),hidden:new Set(),busy:new Set(),ok:new Map(),ai:new Set(['calendar','tasks','you@example.com'])}
+const mode=()=>$('state').value
+let popups=[]
+
+const tag=s=>`<span class="tag" style="--c:${SOURCES[s].c}">${esc(srcName(s))}</span>`
+const popup=x=>popups.push(x)-1
+const lost=i=>st.lost.has(i)&&ACCOUNTS[i]&&!ACCOUNTS[i].gone
+const broken=s=>s.every(x=>lost(SOURCES[x].acc))
+const lostNote=()=>{
+  const l=ACCOUNTS.map((a,i)=>i).filter(lost)
+  if(!l.length)return ''
+  const who=l.length===1?esc(accName(ACCOUNTS[l[0]]))+' account':l.length===live().length?'any account':l.length+' accounts'
+  return `<p class="note">Cannot connect to ${who}, please reconnect in the application settings</p>`}
+const tabs=(kind,names,now)=>`<div class="tabs" role="tablist">${names.map(n=>`<button role="tab" aria-selected="${n===now}" data-tab="${kind}:${n}">${n[0].toUpperCase()+n.slice(1)}</button>`).join('')}</div>`
+const pawPrints='<span class="glass" title="Loading"><svg class="paws" viewBox="0 0 54 30" fill="#1d6f79"><g class="p1" transform="translate(8 8) rotate(90)"><ellipse cy="2.6" rx="4" ry="3.300"/><ellipse cx="-5" cy="-1.200" rx="1.500" ry="2"/><ellipse cx="-1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="5" cy="-1.200" rx="1.500" ry="2"/></g><g class="p2" transform="translate(27 21) rotate(90)"><ellipse cy="2.6" rx="4" ry="3.300"/><ellipse cx="-5" cy="-1.200" rx="1.500" ry="2"/><ellipse cx="-1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="5" cy="-1.200" rx="1.500" ry="2"/></g><g class="p3" transform="translate(46 8) rotate(90)"><ellipse cy="2.6" rx="4" ry="3.300"/><ellipse cx="-5" cy="-1.200" rx="1.500" ry="2"/><ellipse cx="-1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="5" cy="-1.200" rx="1.500" ry="2"/></g></svg></span>'
+// --e: how far the animation already is, so a redraw doesn't start it over
+const loaded=w=>pawPrints.replace('class="glass" title="Loading"',`class="glass loaded" title="Loaded" style="--e:${Math.round(st.ok.get(w)-performance.now())}ms"`).replace('</span>','<svg class="tick" viewBox="0 0 28 26"><path d="M3 13L2 2l8 4c3-1 5-1 8 0l8-4-1 11c1 7-4 11-11 11S2 20 3 13z" fill="#2e2a45"/><path d="M6.500 13.500q2.500-4 5 0M16.500 13.500q2.500-4 5 0" fill="none" stroke="#a9e0b4" stroke-width="2" stroke-linecap="round"/><path d="M12.300 16h3.400L14 18z" fill="#e58aa5"/></svg></span>')
+const PLUS='<button id="add"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Widgets</button>'
+
+const eventRow=e=>{
+  if(e.h)return `<div class="holiday">${e.h}</div>`
+  const seen=e.s.filter(s=>here(s)&&!st.hidden.has(s))
+  if(!seen.length)return ''
+  return `<div class="row ${broken(seen)?'broken':''}"><button class="open" data-pop="${popup({...e,s:seen})}"><span class="time">${e.t}</span><span class="title">${e.n}</span><span class="small">${seen.map(tag).join('')}${e.w?e.w:''}</span></button></div>`}
+const taskRow=t=>{
+  const done=st.done.has(t.id),off=broken([t.s]),late=t.late&&!done
+  return `<div class="row ${t.sub?'sub':''} ${done?'done':''} ${off?'broken':late?'late':''}"><button class="check" role="checkbox" aria-checked="${done}" aria-label="${t.n}" data-check="${t.id}" ${off?'disabled':''}><i>${done?'✓':''}</i></button><button class="open" data-pop="${popup({...t,task:1,s:[t.s]})}"><span class="title">${t.n}</span>${late?`<span class="small">${t.late}</span>`:''}${t.show?`<span class="small">${t.d}</span>`:''}${t.sub?'':`<span class="small">${tag(t.s)}</span>`}</button></div>`}
+
+const BODY={
+  headsup(){
+    const stale=HINTS.some(h=>h.from.some(id=>st.done.has(id)))
+    return {cls:stale?'stale':'',html:HINTS.map(h=>`<p class="line">${h.text}</p>`).join('')+(stale?'<p class="warn">Something here has changed. Refresh the page for a new text.</p>':'')}},
+  calendar(){
+    const days=EVENTS[st.calTab].map(([d,l])=>[d,l.map(eventRow).join('')]).filter(x=>x[1])
+    return {html:tabs('cal',['today','upcoming'],st.calTab)+(days.map(([d,l])=>(d?`<div class="day">${d}</div>`:'')+l).join('')||'<p>nothing scheduled</p>'),
+      extra:`<button class="icon ${st.hidden.size?'modified':''}" id="filter" aria-label="Choose calendars" title="Choose calendars"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.500V19l-4-2v-4.500z"/></svg></button>`}},
+  tasks(){
+    return {html:tabs('task',['today','upcoming','Anytime'],st.taskTab)+TASKS[st.taskTab].filter(t=>here(t.s)).map(taskRow).join('')+(st.taskTab==='upcoming'?'<button class="later" id="later">4 tasks due at later dates</button>':'')}}}
+
+const CAT=`<svg class="cat" viewBox="0 0 260 230" aria-hidden="true"><g stroke="#2e2a45" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">
+<path class="tail" d="M226 122c22-10 6-36 14-54 4-10 14-8 13 2" fill="none" stroke-width="15"/>
+<path d="M44 122c4-26 30-38 76-38s74 12 80 38z" fill="#2e2a45"/>
+<path d="M58 62L50 8c0-5 4-6 8-3l30 21c20-5 44-5 64 0l30-21c4-3 8-2 8 3l-8 54c8 32-22 52-62 52S50 94 58 62z" fill="#2e2a45"/>
+<path d="M61 17l5 25 15-13zM179 17l-5 25-15-13z" fill="#e58aa5" stroke="none"/>
+<path d="M120 58c5 0 8 12 17 20 14 12 8 33-17 33s-31-21-17-33c9-8 12-20 17-20z" fill="#fffefb" stroke="none"/>
+<ellipse cx="89" cy="64" rx="16" ry="13" fill="#a9e0b4" stroke="none"/><ellipse cx="151" cy="64" rx="16" ry="13" fill="#a9e0b4" stroke="none"/>
+<ellipse cx="94" cy="69" rx="5" ry="7" fill="#17142a" stroke="none"/><ellipse cx="156" cy="69" rx="5" ry="7" fill="#17142a" stroke="none"/>
+<g class="lids" fill="#2e2a45" stroke="none"><path d="M71 49h38v14L71 56z"/><path d="M169 49h-38v14l38-7z"/></g>
+<g fill="none" stroke="#e58aa5" stroke-width="4"><circle cx="89" cy="64" r="22"/><circle cx="151" cy="64" r="22"/><path d="M111 61q9-7 18 0M67 60l-9-3M173 60l9-3"/></g>
+<path d="M114 82h12l-6 7z" fill="#d9577f" stroke="none"/><path d="M120 89c-1 9-12 10-16 4M120 89c2 11 18 11 23-1" fill="none" stroke-width="2.300"/>
+<path d="M62 84L30 78M63 92l-31 4M178 84l32-6M177 92l31 4" fill="none" stroke-width="1.800"/>
+<path d="M58 116c0-12 34-12 34 0v14c0 16-34 16-34 0z" fill="#fffefb"/><path d="M69 131v8M81 131v8" fill="none" stroke-width="2"/>
+<path class="ink" d="M117 192q6-14 11 0t11 0 11 0 11 0 9-2" fill="none" stroke="#1d6f79" stroke-width="2.800"/>
+<g class="arm"><path d="M182 114c22 4 28 20 22 40" fill="none" stroke-width="32"/>
+<path d="M236 116l10 7-51 67-16 7 5-17z" fill="#e58aa5"/><path d="M184 180l11 10-16 7z" fill="#fffefb"/><path d="M181 191l3 3-5 3z" fill="#2e2a45"/>
+<path d="M186 152c4-13 34-11 36 4 1 15-14 24-27 19-9-4-12-13-9-23z" fill="#fffefb"/><path d="M193 163l9 5M198 155l10 5" fill="none" stroke-width="2"/></g></g></svg>`
+// Not signed in: the cat holds up one notebook page, and nothing of the person's data is there
+const GOOGLE='<button class="google" data-signin><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590A14.500 14.500 0 0 1 9.770 24c0-1.600.270-3.140.760-4.590l-7.980-6.190A23.900 23.900 0 0 0 0 24c0 3.880.920 7.540 2.560 10.780z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Sign in with Google</button>'
+const DOOR={
+  signin:'<h2>Your day at a glance</h2><p>Your calendars, your tasks and a few hints, on one page.</p>'+GOOGLE+'<p><a href="#" data-privacy>Privacy policy</a></p>',
+  busy:'<h2>The server is busy</h2><p>Please try again later.</p>'+GOOGLE+'<p><a href="#" data-privacy>Privacy policy</a></p>',
+  again:'<h2>Please sign in again</h2>'+GOOGLE+'<p><a href="#" data-privacy>Privacy policy</a></p>',
+  off:'<h2>Temporarily disabled, please contact administrator.</h2>'}
+const draw=()=>{
+  popups=[]
+  const m=mode(),shown=m==='empty'?[]:['headsup','calendar','tasks'].filter(w=>st.widgets.includes(w))
+  $('app').className=($('size').value==='phone'?'phone ':'')+(m==='lost'?'lost':'')+(DOOR[m]?'out':'')
+  $('page').inert=m==='lost'
+  $('content').innerHTML=DOOR[m]?`<main><div id="hello" class="paper door">${CAT}${DOOR[m]}</div></main>`:shown.length?`<main class="${shown.includes('headsup')?'':'bare'}">`+PLUS+shown.map(w=>{
+    const b=BODY[w](),load=st.busy.has(w)||m==='loading',fail=m==='failed'&&w==='calendar'
+    const brk=w!=='headsup'?lostNote():''
+    return `<section class="widget ${b.cls||''}${w==='headsup'?' paper':''}${load?' busy':''}" id="${w}">${w==='headsup'?CAT:''}<header><h2>${NAMES[w]}</h2>${load?pawPrints:st.ok.has(w)?loaded(w):''}${fail?'':b.extra||''}</header>${brk}${fail?'<div class="stop">Last update - 7:12<button data-retry>Refresh</button></div>':''}<div class="${fail?'old':''}">${b.html}</div></section>`}).join('')+'</main>'
+    :'<main class="bare">'+PLUS+'<div id="hello" class="paper" style="grid-column:1/-1">'+CAT+'<h2>No widget is connected yet</h2><p>Click Widgets to add the first one.</p></div></main>'
+  step()}
+
+const step=()=>{for(const a of document.getAnimations())if(/^paw\d/.test(a.animationName))a.startTime=0}
+const box=$('box')
+const show=(title,html,foot='')=>{box.innerHTML=`<header><h2>${title}</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">${html}</div>${foot}`;if(!box.open)box.showModal();box.focus();step()}
+const details=x=>show(x.n,`<dl><dt>When</dt><dd>${x.w||(x.task?(x.d?'Due '+x.d:'No due date'):x.t)}</dd><dt>${x.task?'Task list':'Calendar'}</dt><dd>${x.s.map(tag).join('')}</dd>${x.p?`<dt>Where</dt><dd>${x.p}</dd>`:''}<dt>Details</dt><dd>Made-up description for the mockup.</dd></dl><div class="acts">${x.ics?'<span class="small">This feed gives no page to open.</span><button class="quiet" style="opacity:.45" aria-disabled="true">Open</button>':`<button class="main" data-close>Open in Google ${x.task?'Tasks':'Calendar'}</button>`}</div>`)
+const onPage=()=>mode()==='empty'?[]:st.widgets
+const SENT={calendar:'Sends titles, dates and calendar names.',tasks:'Sends titles and dates.'}
+const widgetsBox=()=>show('Widgets',Object.keys(NAMES).map(w=>`<section class="part"><div class="item"><span>${NAMES[w]}</span>${onPage().includes(w)?(w==='headsup'?'<button class="quiet" data-own>Settings</button>':'')+`<button class="quiet" data-remove="${w}">Remove</button>`:`<button class="main" data-add="${w}">Add</button>`}</div></section>`).join(''))
+const accCount=()=>live().filter(a=>st.ai.has(a.email)).length+' of '+live().length+' allowed'
+const aiRow=(id,name,small)=>`<label class="item"><span>${name}${small?`<span class="small">${small}</span>`:''}</span><input type="checkbox" data-ai="${id}" ${st.ai.has(id)?'checked':''}></label>`
+// One button for a whole list: "All" ticks everything, and turns into "None" once everything is ticked
+const aiIds=k=>k==='widgets'?onPage().filter(w=>SENT[w]):live().map(a=>a.email)
+const allBtn=k=>aiIds(k).length>1?`<button class="all" data-all="${k}"></button>`:''
+const allOn=k=>aiIds(k).every(i=>st.ai.has(i))
+const syncAi=()=>{
+  for(const c of box.querySelectorAll('[data-ai]'))c.checked=st.ai.has(c.dataset.ai)
+  for(const c of box.querySelectorAll('[data-all]')){c.textContent=allOn(c.dataset.all)?'None':'All';c.ariaLabel=(allOn(c.dataset.all)?'Untick':'Tick')+' all '+c.dataset.all}
+  if($('accCount'))$('accCount').textContent=accCount()}
+const aiBox=(title='AI usage',foot='')=>{show(title,`<p class="small">The AI may read only what is ticked.${foot?' You can change this later under Settings, AI usage.':''}</p>`+
+  `<section class="part group"><p class="head">Widgets</p>${aiIds('widgets').map(w=>aiRow(w,NAMES[w],SENT[w])).join('')}${allBtn('widgets')}</section>`+
+  `<section class="part group"><details ${live().length<=5?'open':''}><summary>Accounts<span class="small" id="accCount">${accCount()}</span></summary>${live().map(a=>aiRow(a.email,a.email,esc(a.label))).join('')}</details>${allBtn('accounts')}</section>`,foot);syncAi()}
+const ownBox=()=>show('Heads-up settings',`<section class="part"><p>Free time</p><p class="small">Heads-up suggests tasks only between these hours, when you have no events.</p><div class="item"><label for="free0">From</label><input class="text time" type="time" id="free0" data-free="0" value="${st.free[0]}"></div><div class="item"><label for="free1">To</label><input class="text time" type="time" id="free1" data-free="1" value="${st.free[1]}"></div></section>`,'<div class="acts"><button class="quiet" data-widgets>Back to Widgets</button></div>')
+const pick=(name,...l)=>`<label class="item"><span>${name}</span><select class="text">${l.map(x=>`<option>${x}</option>`).join('')}</select></label>`
+const timeBox=()=>show('Time and week',`<section class="part">${pick('First day of the week','Monday','Sunday')}${pick('Clock','24-hour (19:00)','12-hour (7:00 PM)')}${pick('Time zone','Toronto','Halifax','Vancouver')}</section>`)
+const finish=w=>{
+  st.busy.delete(w);st.ok.set(w,performance.now())
+  if(w==='calendar'&&mode()==='failed')$('state').value='normal'
+  draw()
+  setTimeout(()=>{st.ok.delete(w);draw()},1400)}
+const load=()=>{
+  if(mode()==='loading')$('state').value='normal'
+  st.busy=new Set(st.widgets);st.ok.clear();$('refresh').disabled=true;draw()
+  // Heads-up is last: it needs the results of the others
+  const wait={calendar:1300,tasks:1800,headsup:3400}
+  for(const w of st.widgets)setTimeout(()=>finish(w),wait[w])
+  setTimeout(()=>$('refresh').disabled=false,5000)}
+const calCount=l=>l.filter(s=>!st.hidden.has(s)).length+' of '+l.length+' shown'
+const calPart=(key,head,label,pick)=>{
+  const l=Object.keys(SOURCES).filter(pick)
+  return `<details class="part" ${live().length<=5?'open':''}><summary><span>${head}${label?`<span class="small">${esc(label)}</span>`:''}</span><span class="small" data-count="${l}">${calCount(l)}</span></summary>${l.map(s=>`<label class="item"><span class="tag" style="--c:${SOURCES[s].c}">${SOURCES[s].name}</span><input type="checkbox" data-cal="${s}" ${st.hidden.has(s)?'':'checked'}></label>`).join('')}</details>`}
+// Connecting: the button turns into "Connecting" with the paw prints; then the happy cat shows next to the status
+const WAIT=`<button class="wait" disabled>Connecting ${pawPrints}</button>`
+const atAccounts=()=>box.open&&box.querySelector('h2').textContent==='Connected accounts'
+const join=(key,done)=>{
+  st.join.add(key);accountsBox()
+  setTimeout(()=>{st.join.delete(key);const i=done();st.ok.set('acc'+i,performance.now());draw();if(atAccounts())accountsBox()
+    setTimeout(()=>{st.ok.delete('acc'+i);if(atAccounts())accountsBox()},1400)},2000)}
+const accountsBox=()=>show('Connected accounts',ACCOUNTS.map((a,i)=>a.gone?'':`<details class="part" ${lost(i)?'open':''}><summary><span>${a.email}<span class="small">${esc(a.label)}</span></span>${st.ok.has('acc'+i)?loaded('acc'+i):''}<span class="small" ${lost(i)?'style="color:var(--yellow)"':''}>${lost(i)?'Connection lost':i?'Connected':'Your account'}</span></summary><label class="item"><span>Label</span><input class="text" id="label${i}" data-label="${i}" value="${esc(a.label)}" placeholder="None: the email shows"></label><div class="acts">${st.join.has(i)?WAIT:lost(i)?`<button class="main" data-again="${i}">Connect again</button>`:''}<button class="quiet" data-leave="${i}">${i?'Disconnect':'Remove access'}</button></div></details>`).join(''),`<div class="acts"><span class="small" style="margin:auto auto auto 0">${live().length-1} of 10 connected</span>${st.join.has('more')?WAIT:'<button class="main" data-more>Connect another account</button>'}</div>`)
+const leaveBox=i=>show((i?'Disconnect ':'Remove access to ')+ACCOUNTS[i].email+'?',`<p>Its events and tasks are deleted from Plan-Scheme. Nothing changes in Google itself.${i?'':' You stay signed in. Other people who connected this account lose it too.'}</p>`,`<div class="acts"><button class="quiet" data-open="accounts">Cancel</button><button class="main" data-left="${i}">${i?'Disconnect':'Remove access'}</button></div>`)
+const connect=()=>{
+  if(live().length>10)return show('Connect another account','<p>You have connected 10 accounts, the most possible. Disconnect one first.</p>')
+  join('more',()=>{
+    const i=ACCOUNTS.length,a={email:`new${i}@example.com`,label:''};SOURCES['new'+i]={acc:i,name:'Main calendar',c:'#b3a9cf'};ACCOUNTS.push(a)
+    if(onPage().includes('headsup')&&atAccounts())show('May the AI read this account?',`<p class="small">${a.email} is now connected.</p>`+aiRow(a.email,a.email,'Used by Heads-up'),'<div class="acts"><button class="main" data-open="accounts">Done</button></div>')
+    return i})}
+const flip=id=>{st.done.has(id)?st.done.delete(id):st.done.add(id);draw()}
+
+$('settings').onclick=()=>show('Settings','<button class="item" data-open="ai"><span>AI usage</span></button><button class="item" data-open="accounts"><span>Connected accounts</span></button><button class="item" data-open="time"><span>Time and week</span></button>'+`<label class="item"><span>Help improve Plan-Scheme<span class="small">The admin may read your Heads-up texts and the titles and dates they came from. Kept for 1 year.</span></span><input type="checkbox" data-help ${st.help?'checked':''}></label><button class="item" data-out><span>Sign out everywhere</span></button>`)
+$('admin').onclick=()=>show('Admin panel','<p>3 accounts are waiting for approval. The panel gets its own design later.</p>')
+$('refresh').onclick=load
+$('content').addEventListener('click',e=>{
+  if(e.target.closest('[data-signin]')){$('state').value='normal';load()}
+  if(e.target.closest('[data-privacy]')){e.preventDefault();show('Privacy policy','<p>The policy is written later, before the app goes online.</p>')}})
+$('again').onclick=()=>{$('state').value='normal';load()}
+$('content').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return
+  const d=b.dataset
+  if(d.tab){const [k,n]=d.tab.split(':');st[k==='cal'?'calTab':'taskTab']=n;draw()}
+  else if(d.check){
+    const open=all.filter(t=>t.sub===d.check&&!st.done.has(t.id))
+    if(open.length&&!st.done.has(d.check))show('Complete the subtasks too?',`<p>${open.length} ${open.length>1?'subtasks are':'subtask is'} still open. Complete them too?</p><div class="acts"><button class="quiet" data-only="${d.check}">Only the main task</button><button class="main" data-both="${d.check}">Complete all</button></div>`)
+    else flip(d.check)}
+  else if(d.pop)details(popups[d.pop])
+  else if(b.id==='add')widgetsBox()
+  else if('retry' in d)load()
+  else if(b.id==='filter')show('Calendars',ACCOUNTS.map((a,i)=>a.gone?'':calPart(i,a.email,a.label,s=>SOURCES[s].acc===i)).join('')+calPart('ics','ICS feeds','',s=>SOURCES[s].acc===undefined))
+  else if(b.id==='later')show('Due at later dates',LATER.map(([n,d])=>`<div class="item"><span>${n}</span><span class="small">${d}</span></div>`).join(''))}
+box.onclick=e=>{
+  if(e.target===box)return box.close()
+  const b=e.target.closest('button');if(!b)return
+  const d=b.dataset
+  if(d.leave)return leaveBox(+d.leave)
+  if(d.left){ACCOUNTS[d.left].gone=true;draw();return accountsBox()}
+  if('out' in d){box.close();$('state').value='signin';return draw()}
+  if('own' in d)return ownBox()
+  if('widgets' in d)return widgetsBox()
+  if(d.all){const off=allOn(d.all);for(const i of aiIds(d.all))off?st.ai.delete(i):st.ai.add(i);syncAi();return draw()}
+  if('again' in d){const i=+d.again;return join(i,()=>{st.lost.delete(i);return i})}
+  if('more' in d)return connect()
+  if(d.open)return {time:timeBox,ai:aiBox,accounts:accountsBox}[d.open]()
+  if(d.add==='headsup'&&!('agreed' in d)){if(mode()==='empty')st.ai.clear();return aiBox('What may the AI read?','<div class="acts"><button class="quiet" data-close>Cancel</button><button class="main" data-add="headsup" data-agreed>Add Heads-up</button></div>')}
+  if(d.add){if(mode()==='empty'){st.widgets=[];$('state').value='normal'}st.widgets.push(d.add)}
+  if(d.remove)st.widgets=st.widgets.filter(w=>w!==d.remove)
+  if(d.both)all.filter(t=>t.sub===d.both).forEach(t=>st.done.add(t.id))
+  if(d.both||d.only)st.done.add(d.both||d.only)
+  if('agreed' in d||'close' in d||d.both||d.only){box.close();draw()}
+  else if(d.add||d.remove){draw();widgetsBox()}}
+box.onchange=e=>{
+  const {cal,ai,label,free}=e.target.dataset,on=e.target.checked
+  if(free)st.free[free]=e.target.value
+  if('help' in e.target.dataset)st.help=on
+  if(label)ACCOUNTS[label].label=e.target.value.trim()
+  if(cal){on?st.hidden.delete(cal):st.hidden.add(cal);for(const c of box.querySelectorAll('[data-count]'))c.textContent=calCount(c.dataset.count.split(','))}
+  if(ai)on?st.ai.add(ai):st.ai.delete(ai)
+  if(ai)syncAi()
+  draw()}
+$('many').onchange=()=>{
+  for(let i=3;i<11;i++){const id='more'+i;if($('many').value==='11'){ACCOUNTS[i]={email:`account${i+1}@example.com`,label:''};SOURCES[id]={acc:i,name:'Main calendar',c:'#b3a9cf'}}else delete SOURCES[id]}
+  if($('many').value==='3')ACCOUNTS.length=3
+  draw()}
+for(const id of['state','size'])$(id).onchange=()=>{if(id==='state'){if(mode()==='broken3'&&live().length<4){$('many').value='11';$('many').onchange()}st.lost=new Set({broken:[1],broken3:[1,2,3],brokenall:ACCOUNTS.map((a,i)=>i)}[mode()]||[])}if(id==='state'&&mode()!=='empty'&&!st.widgets.length)st.widgets=Object.keys(NAMES);draw()}
+draw()
+}
+</script>
+</body>
+</html>
