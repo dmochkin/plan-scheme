@@ -13,5 +13,6 @@
 !frontend/tsconfig.json
 !frontend/vite.config.ts
 !scripts/smoke-test.mjs
+!scripts/guard-tests.mjs
 # Files that macOS adds to folders, also inside the listed ones.
 **/.DS_Store

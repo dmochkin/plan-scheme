@@ -1,5 +1,5 @@
 # One build turns the page (frontend/) and the Java app (backend/) into one image.
-# The "checks" stages are what scripts/check.sh runs; the last stage is the app.
+# The "checks" stages are what scripts/test-in-vm.sh runs; the last stage is the app.
 
 ARG TEMURIN_VERSION=25.0.5.1_2
 ARG JDK_IMAGE=eclipse-temurin:${TEMURIN_VERSION}-jdk-resolute
@@ -17,8 +17,9 @@ RUN npm ci --no-audit --no-fund
 
 FROM page-dependencies AS page-checks
 COPY --chown=node:node frontend/ ./
-# The smoke test is checked with the page's code style rules and run from this image.
-COPY --chown=node:node scripts/smoke-test.mjs ./
+# The scripts written in JavaScript are checked with the page's code style rules. The smoke test
+# also runs from this image.
+COPY --chown=node:node scripts/smoke-test.mjs scripts/guard-tests.mjs ./
 CMD ["npm", "run", "check"]
 
 FROM page-dependencies AS page-build

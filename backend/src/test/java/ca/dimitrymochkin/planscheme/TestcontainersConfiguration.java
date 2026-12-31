@@ -18,7 +18,7 @@ class TestcontainersConfiguration {
     return new PostgreSQLContainer(imageName);
   }
 
-  // scripts/check.sh passes on the image that compose.yaml pins.
+  // scripts/test-in-vm.sh passes on the image that compose.yaml pins.
   private static String postgresImage() {
     String image = System.getenv("POSTGRES_IMAGE");
     return Objects.requireNonNull(image, "POSTGRES_IMAGE is not set; run scripts/check.sh");

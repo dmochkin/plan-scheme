@@ -1,4 +1,4 @@
-// Run by scripts/check.sh inside the app's network, against the built image with its database.
+// Run by scripts/test-in-vm.sh inside the app's network, against the built image with its database.
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
