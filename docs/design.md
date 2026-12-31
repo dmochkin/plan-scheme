@@ -533,13 +533,17 @@ On start.spring.io, unpacked into `backend/`:
 | Dependencies | Spring Web, Spring Data JPA, PostgreSQL Driver, Flyway Migration, Validation, Spring Boot Actuator, Testcontainers |
 
 ### Checks
-- **Before every commit** (`scripts/check.sh`): code style, the TypeScript check, and all Java and page
-  tests. Parts that don't exist yet are skipped.
+- **Before every commit** (`scripts/check.sh`): code style, the TypeScript check, all Java and page
+  tests, and a test that the built app serves the page and answers `/health`.
 - **On every pull request** (`.github/workflows/checks.yml`): the same, plus a scan for secrets and the
   browser tests, once there is a page.
 - Everything runs in Docker. Database tests use a real, temporary Postgres in the server's version.
 - Tests that need to control Docker (Testcontainers) run in a separate virtual machine that can't
   reach the Mac's files. Chosen on 2026-12-31: control of Docker Desktop would expose the home folder.
+- The checks are two scripts. `scripts/check.sh` only starts a container in that virtual machine and
+  sends it a copy of the project. The test steps are in `scripts/test-in-vm.sh`, which runs in that
+  container. Chosen on 2026-12-31, so that a change to the
+  test steps can't run anything on the Mac through the check.
 
 ### Practising a deploy
 Before the first deploy, and whenever the deploy settings change, a script tries it out on the Mac. It

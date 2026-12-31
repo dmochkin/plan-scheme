@@ -1,11 +1,15 @@
 #!/bin/bash
 # The project's tests and lint, in one command. The pre-commit hook runs this before
 # every commit, agents run it before handing work to the reviewer, and CI runs it on every
-# pull request. Everything runs in Docker.
+# pull request.
 #
-# The Java tests start their own Postgres, so they get control of Docker. On a developer's
-# computer that is the Docker of the separate test virtual machine, never Docker Desktop's,
-# which can reach the home folder. A CI runner is thrown away after the job, so there the
+# This launcher is the only part that runs on your computer, and it should rarely change. It
+# sends a copy of the project into a container in the separate test virtual machine, and
+# scripts/test-in-vm.sh runs the test steps there. The launcher never runs, sources or reads
+# the answer of any other file of the project, so that an edit elsewhere cannot run a command
+# on your computer. Keep it that way.
+#
+# A CI runner has no such virtual machine. It is thrown away after the job, so there the
 # runner's own Docker is used.
 
 set -euo pipefail
@@ -13,15 +17,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 test_vm_context="colima-tests"
-maven_cache_volume="plan-scheme-maven-cache"
+# The image of the container that runs the test steps. The build of the page uses it too.
+test_runner_image="node:26.15.1-trixie-slim"
 docker_socket="/var/run/docker.sock"
-
-page_checks_image="plan-scheme-page-checks"
-java_checks_image="plan-scheme-java-checks"
-# The check images also do small jobs besides the checks, so that no further image is needed.
-home_folder_probe_image="$page_checks_image"
-socket_group_probe_image="$java_checks_image"
-smoke_test_client_image="$page_checks_image"
+# The Docker programs of the virtual machine (or CI runner), lent to the test runner container.
+docker_program="/usr/bin/docker"
+docker_plugins="/usr/libexec/docker/cli-plugins"
+# Only these are copied into the container. A symbolic link is copied as a link, so it cannot
+# bring in a file from elsewhere on your computer.
+project_paths=(.dockerignore Dockerfile compose.yaml compose.smoke-test.yaml backend frontend scripts)
 
 # Colima shares the home folder unless the virtual machine was created without it. Whoever
 # controls its Docker could then read the folder, so nothing gets that control before this.
@@ -35,7 +39,7 @@ stop_if_test_vm_sees_home_folder() {
   # The "sh" before the folder is the name of the inline script, so that the folder is its $1.
   home_folder_visibility=$("${docker_for_tests[@]}" run --rm --user 0 \
     --volume "/:$vm_root_in_container:ro" \
-    "$home_folder_probe_image" \
+    "$test_runner_image" \
     sh -c "$print_visibility" sh "$home_folder_in_container")
 
   if [ "$home_folder_visibility" != "hidden" ]; then
@@ -44,6 +48,10 @@ stop_if_test_vm_sees_home_folder() {
   fi
 }
 
+if ! command -v docker >/dev/null 2>&1; then
+  echo "The docker command is missing. Install Docker Desktop, or add docker to PATH." >&2
+  exit 1
+fi
 if docker context inspect "$test_vm_context" >/dev/null 2>&1; then
   docker_for_tests=(docker --context "$test_vm_context")
   runs_in_test_vm=true
@@ -60,53 +68,25 @@ if ! "${docker_for_tests[@]}" info >/dev/null 2>&1; then
   echo "The tests' Docker does not answer. Start the test virtual machine: colima start tests" >&2
   exit 1
 fi
-
-echo "Page: code style, TypeScript check and tests"
-"${docker_for_tests[@]}" build --quiet --target page-checks --tag "$page_checks_image" .
 if [ "$runs_in_test_vm" = true ]; then
   stop_if_test_vm_sees_home_folder
 fi
-"${docker_for_tests[@]}" run --rm "$page_checks_image"
 
-echo "Java app: code style and tests"
-"${docker_for_tests[@]}" build --quiet --target java-checks --tag "$java_checks_image" .
-# compose.yaml is where the database's version is pinned.
-postgres_image=$("${docker_for_tests[@]}" compose --file compose.yaml config --images database)
-# The tests run as a normal user, who needs the socket's group to use Docker.
+# The test runner works as a normal user, who needs the socket's group to use Docker.
 socket_group=$("${docker_for_tests[@]}" run --rm \
   --volume "$docker_socket:$docker_socket" \
-  "$socket_group_probe_image" stat --format=%g "$docker_socket")
-# With the host's network the tests reach their Postgres on localhost.
-"${docker_for_tests[@]}" run --rm \
-  --network host \
-  --group-add "$socket_group" \
-  --volume "$docker_socket:$docker_socket" \
-  --volume "$maven_cache_volume:/home/ubuntu/.m2" \
-  --env TESTCONTAINERS_HOST_OVERRIDE=localhost \
-  --env POSTGRES_IMAGE="$postgres_image" \
-  "$java_checks_image"
+  "$test_runner_image" stat --format=%g "$docker_socket")
 
-echo "Whole app: the built image serves the page and answers /health"
-smoke_test_project="plan-scheme-smoke-test"
-smoke_test_compose=("${docker_for_tests[@]}" compose --project-name "$smoke_test_project"
-  --file compose.yaml --file compose.smoke-test.yaml)
-
-# Runs however the script ends from here on, so that a failed start also shows its logs.
-finish_smoke_test() {
-  local exit_status=$?
-  if [ "$exit_status" -ne 0 ]; then
-    "${smoke_test_compose[@]}" logs >&2 || echo "The smoke test's logs could not be read." >&2
-  fi
-  if ! "${smoke_test_compose[@]}" down --remove-orphans; then
-    echo "The containers of the Compose project $smoke_test_project could not be removed." >&2
-    exit_status=1
-  fi
-  exit "$exit_status"
-}
-trap finish_smoke_test EXIT
-
-"${smoke_test_compose[@]}" up --build --detach
-# The test runs from a copy in the image, on the network that Compose made for the project.
-"${docker_for_tests[@]}" run --rm \
-  --network "${smoke_test_project}_default" \
-  "$smoke_test_client_image" node smoke-test.mjs
+# COPYFILE_DISABLE keeps macOS from adding its own metadata files to the copy.
+unpack_and_test='mkdir "$HOME/project" && tar -xf - -C "$HOME/project" \
+  && exec bash "$HOME/project/scripts/test-in-vm.sh"'
+COPYFILE_DISABLE=1 tar -cf - "${project_paths[@]}" |
+  "${docker_for_tests[@]}" run --rm --interactive --init \
+    --user node \
+    --group-add "$socket_group" \
+    --volume "$docker_socket:$docker_socket" \
+    --volume "$docker_program:/usr/local/bin/docker:ro" \
+    --volume "$docker_plugins:/usr/local/libexec/docker/cli-plugins:ro" \
+    --env PLAN_SCHEME_TEST_RUNNER=true \
+    "$test_runner_image" \
+    bash -c "$unpack_and_test"
