@@ -347,6 +347,32 @@ test("missing base images are pulled before the first build", () => {
 	assert.match(beforeBuild, /^pull --quiet eclipse-temurin:[\w.]+-jre-\w+$/m);
 });
 
+// A pull asks the registry, so an image that is already there must not cost that call on every run.
+test("base images that are already there are not pulled", () => {
+	const run = runScript("scripts/test-in-vm.sh", asTestRunner);
+
+	assert.equal(run.status, 0, run.errors);
+	assert.match(run.calls, /^image inspect /m);
+	assert.doesNotMatch(run.calls, /^pull /m);
+});
+
+// A later FROM can name an earlier build stage, such as page-dependencies. No registry has
+// that name, so pulling it would fail the run: only the Node, JDK and JRE images may be pulled.
+test("only the Node, JDK and JRE base images are pulled, never a build stage", () => {
+	const run = runScript("scripts/test-in-vm.sh", {
+		...asTestRunner,
+		STAND_IN_IMAGE_INSPECT_STATUS: "1",
+	});
+
+	const pulls = run.calls.matchAll(/^pull --quiet (.+)$/gm);
+	// The stand-in never keeps a pulled image, so one that two stages use is pulled twice.
+	const images = [...new Set([...pulls].map((pull) => pull[1]))].sort();
+	assert.equal(images.length, 3, images.join(", "));
+	assert.match(images[0], /^eclipse-temurin:[\w.]+-jdk-\w+$/);
+	assert.match(images[1], /^eclipse-temurin:[\w.]+-jre-\w+$/);
+	assert.match(images[2], /^node:[\w.-]+$/);
+});
+
 // Stopping early must not leave images behind.
 test("a run that fails before the smoke test still removes its images", () => {
 	const run = runScript("scripts/test-in-vm.sh", {
