@@ -3,7 +3,8 @@
 How Plan-Scheme is built. What it should do is in the [PRD](prd.md); codes such as R-12 point to its
 requirements, and R-12.1 to its [tests](acceptance-criteria.md). What it looks like is in the [mockup](mockups/page.html), which you can open and click.
 
-**Status:** in progress. The foundation, the page frame and sign-in are designed. The calendar is next.
+**Status:** in progress. The foundation, the page frame, sign-in and the calendar are designed. So are
+tasks, except for a trial with Google, and the sample data. The admin panel is next.
 
 ## In short
 Plan-Scheme is a browser homepage that shows your day: calendar, tasks and a few AI hints. It is one
@@ -67,6 +68,7 @@ silent connections.
 |---|---|
 | App | Java 25.0.5.1 (Eclipse Temurin), Spring Boot 4.2.1, Maven 3.10.3 |
 | Sign-in | Spring Security 7.2.1 and Spring Session 4.2.0 |
+| ICS feeds | ical4j 4.5.2 |
 | Page | React 19.3.1, TypeScript 7.1.2, Tailwind CSS 4.3.5, built with Vite 8.4.6 on Node 26.15.1 |
 | Database | Postgres 17.9; Flyway 12.11.0 for the tables, JPA (Hibernate) for reading and writing |
 | Tests | JUnit 6.1.3 and Testcontainers 2.0.5 (app), Vitest 5.1.2 and React Testing Library 16.3.3 (page), Playwright 1.66.1 (whole app in Chrome, Edge, Firefox and Safari's engine) |
@@ -304,6 +306,197 @@ Mac and one for the server. The developer creates them; agents never see them.
   and the alert email about an admin (R-05.6).
 - Also test that production mode has no way to sign in as a made-up person, that the saved sign-ins
   contain no name or email address, and that a request without the forgery protection is refused.
+
+### Module: Calendar
+The calendar widget with real events: from the Google account a person signs in with, and from ICS feeds.
+More Google accounts come in the module for connected accounts.
+
+**Asking for access.** When an approved person adds their first calendar or tasks widget, Google asks them
+to allow reading their calendars and using their tasks. The app then keeps one long-lived token,
+encrypted. The short-lived tokens made from it stay in memory. Someone who refuses sees only ICS feeds,
+and can allow access later in the settings.
+
+**Loading from Google**
+1. Ask for the list of the account's calendars. A new calendar shows by itself.
+2. Ask for the events of all those calendars at the same time, from the start of today to the end of next
+   week in the person's time zone. Google already splits repeating events into single ones.
+3. Leave out working location ("Home", "Office"). Everything else shows, birthdays and focus time included.
+4. Save all of the account's events together. If one calendar fails, the account's old events stay and the
+   widget shows its "Last update" bar.
+
+These are plain web requests with Spring's own HTTP client. Long answers come in pages, and the app reads
+them all.
+
+**Loading ICS feeds.** A feed is the same for everyone, so it is downloaded and saved once, however many
+people picked it. It loads when one of them opens or refreshes the page, but at most once every 5 seconds.
+- ical4j reads the file and works out repeating events, including single dates that were moved or
+  cancelled.
+- The saved copy covers one day more on each side than anyone needs, because people live in different time
+  zones.
+- A time without a time zone is taken as the feed's own time zone, or Toronto if the feed names none.
+- An event that can't be read is skipped and noted in the log by its ID. The rest of the feed still loads.
+
+**Adding feeds.** This module builds the server part, for admins only: check, add, remove, and mark as
+holidays. The buttons come with the admin panel. Until then, the developer adds feeds with a command that is
+in the runbook. A feed is refused, with the reason, when:
+- it can't be reached within 10 seconds, or is bigger than 5 MB;
+- it isn't a working ICS file;
+- its address, or one it redirects to, is inside the home network. This is checked at every load, so that a
+  feed can never reach the other apps on the server.
+
+**Showing events.** The server puts the list together for each person:
+- **Today and upcoming:** by the person's time zone and first day of the week. All-day events come first. An
+  event over several days is listed under each of them, with its range.
+- **Same event:** entries are the same when their shared event ID and their start time match, never because of
+  the title. They become one event with a tag for each calendar. If the details differ, the person's own
+  account wins, then the other accounts, then the feeds.
+- **Many calendars:** an event in 1 or 2 calendars shows their tags. From 3 on, which is a setting, it shows one
+  line that counts the answers, such as "11 calendars: 8 yes, 1 maybe, 2 no answer", or only "11 calendars"
+  for an event without guests. The details window always lists every calendar with its tag and answer. Hidden
+  calendars don't count.
+- **Holidays:** entries from Google's holiday calendars and from feeds marked as holidays are compared by name,
+  with the rules in R-58. The table of other spellings is a file in the project.
+- **Invitations:** each calendar's tag shows its own answer, for example "Family: yes" and "Personal: no". The
+  other two are "maybe" and "no answer". An event without guests shows none. When every calendar shown for it
+  said no, the event is paler.
+
+**Details window.** Descriptions can contain HTML. The page keeps only the text, so nothing in it can run.
+
+**Choosing calendars.** The filter saves, for each person, which calendars they hid and which feeds they
+picked. A feed starts unpicked, and that doesn't count as "modified"; only a hidden calendar does.
+
+**Cleaning up.** After midnight in the person's time zone, events that have ended are deleted.
+
+**Development mode** uses made-up calendars and a few sample ICS files, and never contacts Google.
+
+**Tables**
+
+| Table | What is in it |
+|---|---|
+| google_connection | whose it is, the Google account ID, email address and token (encrypted), whether it works, last load |
+| calendar | the calendars of each connection: Google's ID (encrypted when it is an email address), name (encrypted), main or not, holidays or not |
+| calendar_hidden | which calendars a person hid |
+| feed | address, name, holidays or not, last load, last problem |
+| feed_picked | which feeds a person picked |
+| event | calendar or feed, shared event ID, start and end, all-day or not, answer; title, place, description and link (encrypted) |
+
+**Still to decide**
+- Whether Heads-up treats the time of a declined event as free. Decided with Heads-up.
+
+**For the build**
+- Added to the project: ical4j 4.5.2 (BSD licence; its licence text goes into the app's image). The first test
+  is that it works with Java 25.
+- Requirements: R-09 (today and upcoming), R-10 (feeds), R-11 (tags), R-13 (nothing scheduled), R-50 (details
+  window), R-51 (filter), R-58 (same event, holidays), R-64 (invitations), and the calendar parts of R-04
+  (access), R-12 (when data loads), R-21 (saved data first), R-22 (loading and failing), R-33 (what is kept) and
+  R-34 (time zones).
+- Tests: R-04.2 to R-04.6, R-09.1 to R-09.8, R-10.1 to R-10.6, R-11.1, R-11.2, R-12.1 to R-12.5, R-13.1, R-13.2,
+  R-34.1, R-34.4, R-34.5, R-36.3 (the part about Google tokens), R-50.1 to R-50.4, R-50.6, R-51.1, R-51.2, R-51.4,
+  R-51.5, R-58.1 to R-58.9 and R-64.1 to R-64.7. Parts about tasks wait for the tasks module.
+- Finished in later modules: two people with the same account (R-51.3), more than 5 accounts (R-51.6), changing the
+  time zone in the settings (R-34.3), and access that was taken away (R-48).
+- Also test repeating events across a clock change, a repeating event with one date moved and one cancelled, an
+  answer in several pages, and a feed that redirects into the home network.
+
+### Module: Tasks
+The tasks widget with real Google Tasks, and checking them off. This is the only thing Plan-Scheme changes at
+Google.
+
+**Loading from Google**
+1. Ask for the account's task lists.
+2. Ask for the tasks of all lists at the same time: the open ones, and those finished today in the person's time
+   zone. Tasks assigned to the person in Google Docs or Chat are asked for too; Google leaves them out
+   otherwise.
+3. Save all of the account's tasks together, as with events.
+
+Google gives a due date but no time of day. Every request is counted for the daily limits ("Google's daily
+limit" above).
+
+**Showing tasks**
+- **Order:** overdue ones first, the oldest on top; in "Anytime", forgotten ones first. Then the others, in
+  Google's order. A task that is checked off stays where it is.
+- **Tags:** a task from the account's main list shows the account's label ("Personal"). Other lists add their
+  name ("Personal · Errands").
+- **Long tabs:** a tab shows its first 15 tasks, then a row such as "65 more tasks". It opens a window with
+  the rest, in pages that are as long as the screen allows, with Previous and Next. Tasks can be checked off
+  there too. A main task and its subtasks always stay together, even if a page gets longer. The window with
+  tasks due at later dates has the same pages.
+
+**Checking off and undoing**
+1. A paw print takes the place of the checkbox.
+2. The app sends the change to Google, and saves it in the database only after Google's answer.
+3. The task is crossed out, on all of the person's open pages.
+
+- If Google can't be reached or doesn't answer within 10 seconds, the task goes back to how it was, and a notice
+  names it.
+- A main task with its subtasks: the subtasks are saved first, one by one, and the main task last. If that stops
+  halfway, what was saved stays done, the rest stays open, and the notice names the open ones. Google can't
+  save several tasks as all or nothing.
+- A load that started before the check-off may still bring the old state. Its answer for that task is ignored.
+- Two people who connected the same account see each other's check-offs after their next load.
+
+**Counting finished tasks.** At the end of the person's day, the app saves how many tasks were finished that day,
+in Plan-Scheme or in Google, and deletes the tasks themselves. A task that was undone doesn't count.
+
+**Development mode** has made-up tasks that can be checked off, and can pretend that Google is slow or can't be
+reached.
+
+**Tables**
+
+| Table | What is in it |
+|---|---|
+| task_list | the lists of each connection: Google's ID, name (encrypted), main or not |
+| task | list, Google's ID, main task, due date, last change, position, finished when, assigned or not; title, description and link (encrypted) |
+| tasks_done | person, day, number of finished tasks |
+| google_requests | requests to Google Tasks per day, for each person and in total |
+
+**Still to decide**
+- From a trial with a Google test account: the first two open questions at the end of this document, and
+  whether assigned tasks can be checked off.
+
+**For the build**
+- Requirements: R-14 (tabs), R-17 (saving), R-52 (checking off), R-53 (forgotten tasks), R-59 (subtasks), R-60
+  (repeating tasks), and the task parts of R-04 (access), R-12 (daily limits), R-33 (what is kept) and R-50 (details
+  window).
+- Tests: R-12.6 to R-12.11, R-14.1 to R-14.10, R-17.1 to R-17.7, R-52.1 to R-52.5, R-53.1 to R-53.4, R-59.1 to
+  R-59.6, R-60.1 to R-60.3, R-33.6, R-50.5, and the parts about tasks in tests of the calendar module.
+- Finished in later modules: tasks of connected accounts (in R-52.1) and the email at 45,000 requests (in R-12.10).
+- Also test a check-off during a running load, and a check-off on one page that shows on another.
+
+### Module: Sample data
+What someone sees while waiting for approval: the real app, with made-up events, tasks and hints. The
+[mockup](mockups/page.html) shows it under "Show", "Waiting for approval".
+
+**The samples.** Everyone gets the same set: the events, tasks and hints of the mockup, in one file in the project.
+Its dates count from today, so "tomorrow's flight" is always tomorrow. The app creates the set when the page asks
+for it and saves only what each person checked off. Google Calendar, Google Tasks and the AI are never contacted
+for it.
+
+**How it is labelled**
+- Every tag starts with "Sample", such as "Sample · Family". That also keeps samples apart from real ICS feeds next
+  to them.
+- Heads-up has "Sample text" in small letters under its hints.
+- One note at the top of the page says that this is sample data and that the account waits for approval, with the
+  time left and the administrator's address.
+- In the details window, the button to Google is greyed out. Clicking it says "This is sample data".
+
+**Using it.** Refresh works as always, with paw prints and the happy cat, and without a made-up delay. Tasks can be
+checked off and undone. When someone checks off a task that a hint is about, that hint disappears; it comes back
+when the task is undone. There is no warning about old text here, because no new text would be written.
+
+**After approval,** the widgets stay and the samples and their check-offs are deleted. The calendar and tasks widgets
+show a note with a "Connect Google" button, and Google asks for access only when it is pressed. Until then, Heads-up
+says that it needs the calendar or the tasks first.
+
+**After Google has verified the app,** a setting lets waiting people connect their own calendars and tasks. Until they
+do, they see the samples. Afterwards they see only their own data.
+
+**Table:** sample_done, with the person and the sample task they checked off.
+
+**For the build**
+- Requirements: R-56 (sample data), and the parts of R-04 (access after approval) and R-55 (note with the time left)
+  that show on the page.
+- Tests: R-01.1 (now complete), R-49.7, R-55.4, R-56.1 to R-56.11.
 
 ## Project setup
 

@@ -57,6 +57,7 @@ main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:gr
 .small{display:block;font-size:14px;color:var(--soft)}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);margin-right:12px}
 .tag::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.tag.many::before{display:none}.list .tag{display:flex}
 .holiday{color:var(--soft);padding:6px 0}
 .check{width:44px;height:44px;margin:0 -10px;display:grid;place-items:center;flex:none}
 .check i{width:20px;height:20px;border:2px solid var(--soft);border-radius:6px;display:grid;place-items:center;font:600 14px/1 sans-serif;color:#fff}
@@ -66,9 +67,15 @@ main{position:relative;max-width:1240px;margin:auto;padding:20px 16px;display:gr
 .late .small{color:var(--yellow)}
 .sub{margin-left:28px}
 .broken{border:1px dashed #8d86a3;opacity:.55;margin-block:6px}
+.declined .title,.declined .time,.declined .small,.declined .tag{color:#77748c}.declined .tag::before{opacity:.5}
+.topnote{position:relative;background:var(--mark);border-bottom:2px solid var(--ink);padding:10px 24px;line-height:1.45}
+.one{width:24px;height:24px;animation:pat .9s ease-in-out infinite}
+@keyframes pat{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.one{animation:none}}
+#pages{align-items:center;justify-content:space-between}#pages .quiet:disabled{opacity:.4;cursor:default}
 .later{width:100%;min-height:44px;text-align:left;color:var(--cyan);margin-top:8px}
 .stop{display:flex;align-items:center;gap:12px;background:var(--raised);border-radius:8px;padding:6px 6px 6px 12px;margin-bottom:10px}
-.stop button,.main{margin-left:auto;background:var(--cyan);color:#fff;font-weight:600;min-height:44px;padding:0 16px}
+.stop button,.main{margin-left:auto;white-space:nowrap;flex:none;background:var(--cyan);color:#fff;font-weight:600;min-height:44px;padding:0 16px}
 .old{opacity:.4;filter:grayscale(1)}
 .note{background:var(--raised);border-radius:8px;padding:10px 12px;margin:4px 0 10px;font-size:15px}
 .glass{width:44px;height:44px;display:grid;place-items:center}
@@ -188,6 +195,8 @@ summary>.small:last-child{margin-left:auto;text-align:right;flex:none}
       <option value="busy">Sign-in: too many tries</option>
       <option value="again">Sign-in has ended</option>
       <option value="off">Disabled account</option>
+      <option value="waiting">Waiting for approval (sample data)</option>
+      <option value="approved">Just approved, Google not connected</option>
     </select></label>
   <label for="size">Screen
     <select id="size"><option value="desktop">Desktop</option><option value="phone">Phone</option></select></label>
@@ -232,39 +241,53 @@ const SOURCES={personal:{acc:0,name:'Main calendar',c:'#84d2dc'},family:{acc:1,n
 const live=()=>ACCOUNTS.filter(a=>!a.gone)
 const here=s=>SOURCES[s].acc===undefined||!ACCOUNTS[SOURCES[s].acc].gone
 const accName=a=>a.label||a.email
-const srcName=s=>{const x=SOURCES[s];return x.acc===undefined?x.name:accName(ACCOUNTS[x.acc])+(x.extra?' · '+x.name:'')}
+// Someone waiting for approval sees sample data; every tag says so
+const sample=()=>$('state').value==='waiting'
+const srcName=s=>{const x=SOURCES[s];return x.acc===undefined?x.name:sample()?'Sample · '+(ACCOUNTS[x.acc].label||'Work')+(x.extra?' · '+x.name:''):accName(ACCOUNTS[x.acc])+(x.extra?' · '+x.name:'')}
 const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';')
 const HINTS=[
   {text:'Flight to Halifax tomorrow at 7:00: pack tonight.',from:[]},
   {text:'You are free until 13:30: a good time to pick up the prescription.',from:['rx']},
   {text:'Car insurance is overdue, and 14:30 to 18:00 is open.',from:['car']},
   {text:'The bike brake is stuck: start by looking up which pads fit.',from:['bike']}]
+// With 11 accounts, all of them are invited to the dinner
+const DINNER={family:'yes',personal:'no answer',work:'yes',more3:'yes',more4:'yes',more5:'maybe',more6:'yes',more7:'yes',more8:'no answer',more9:'yes',more10:'yes'}
 const EVENTS={
   today:[['',[
     {t:'All day',n:'Grandparents visiting',s:['family'],w:'December 26–27',p:'Home'},
     {t:'10:00–11:00',n:'Swimming lesson',s:['kids','personal'],p:'Community pool'},
-    {t:'13:30–14:30',n:'Lunch with Priya',s:['personal'],p:'Queen Street'},
-    {t:'18:00–19:30',n:'Dinner at Marco’s',s:['family'],p:'Marco’s place'},
+    {t:'13:30–14:30',n:'Lunch with Priya',s:['personal'],a:{personal:'yes'},p:'Queen Street'},
+    {t:'18:00–19:30',n:'Dinner at Marco’s',s:['family','personal'],a:DINNER,all:1,p:'Marco’s place'},{t:'20:00–21:00',n:'Book club',s:['personal'],a:{personal:'no'},p:'Library'},
     {t:'22:00–02:00',n:'Server maintenance',s:['work'],w:'December 27, 22:00 – December 28, 02:00',p:''}]]],
   upcoming:[
-    ['Today, Sunday, December 27',[{t:'13:30–14:30',n:'Lunch with Priya',s:['personal'],p:'Queen Street'},{t:'18:00–19:30',n:'Dinner at Marco’s',s:['family'],p:'Marco’s place'},{t:'22:00–02:00',n:'Server maintenance',s:['work'],p:''}]],
+    ['Today, Sunday, December 27',[{t:'13:30–14:30',n:'Lunch with Priya',s:['personal'],a:{personal:'yes'},p:'Queen Street'},{t:'18:00–19:30',n:'Dinner at Marco’s',s:['family','personal'],a:DINNER,all:1,p:'Marco’s place'},{t:'20:00–21:00',n:'Book club',s:['personal'],a:{personal:'no'},p:'Library'},{t:'22:00–02:00',n:'Server maintenance',s:['work'],p:''}]],
     ['Monday, December 28',[{t:'07:00–10:05',n:'Flight to Halifax',s:['personal'],p:'Pearson Airport'}]],
     ['Tuesday, December 29',[{t:'19:00–21:00',n:'Home game',s:['hockey'],p:'City arena',ics:1}]],
     ['Thursday, December 31',[{h:'New Year’s Eve'}]],
     ['Friday, January 1',[{h:'New Year’s Day'}]],
-    ['Saturday, January 2',[{t:'11:00–12:00',n:'Skating',s:['family'],p:'City Hall rink'}]]]}
+    ['Saturday, January 2',[{t:'11:00–12:00',n:'Skating',s:['family'],a:{family:'maybe'},p:'City Hall rink'}]]]}
 const TASKS={
-  today:[{id:'car',n:'Renew car insurance',d:'December 22',late:'overdue',s:'personal'},{id:'rx',n:'Pick up the prescription',d:'December 27',s:'personal'},
+  today:[{id:'car',n:'Renew car insurance',d:'December 22',late:'overdue',s:'personal'},{id:'rx',n:'Pick up the prescription',d:'December 27',s:'personal',l:'Errands'},
     {id:'dinner',n:'Plan New Year’s dinner',d:'December 27',s:'family'},{id:'food',n:'Order the groceries',sub:'dinner',s:'family'},{id:'sam',n:'Invite Sam',sub:'dinner',s:'family'},{id:'plants',n:'Water the plants',d:'December 27',s:'personal'}],
   upcoming:[{id:'time',n:'Send the timesheet',d:'Tuesday, December 29',s:'work',show:1},{id:'trip',n:'Unpack and do laundry',d:'Sunday, January 3',s:'personal',show:1}],
-  Anytime:[{id:'bike',n:'Fix the bike brake',late:'untouched for 3 weeks',s:'personal'},{id:'pics',n:'Sort the summer photos',late:'untouched for 1 week',s:'family'},{id:'book',n:'Return the library book',s:'personal'}]}
+  Anytime:[{id:'bike',n:'Fix the bike brake',late:'untouched for 3 weeks',s:'personal',l:'Garage'},{id:'pics',n:'Sort the summer photos',late:'untouched for 1 week',s:'family'},{id:'book',n:'Return the library book',s:'personal'}]}
 const LATER=[['Book the summer camp','January 11'],['Change the furnace filter','January 15'],['Renew the passport','February 2'],['File the taxes','April 30']]
-const all=Object.values(TASKS).flat()
-const st={join:new Set(),lost:new Set(),free:['09:00','21:00'],widgets:['headsup','calendar','tasks'],calTab:'today',taskTab:'today',done:new Set(['plants']),hidden:new Set(),busy:new Set(),ok:new Map(),ai:new Set(['calendar','tasks','you@example.com'])}
+// With 11 accounts, "Anytime" is very long: 80 tasks
+const MANY=['Clean the gutters','Back up the photos','Oil the door hinges','Sort the toolbox','Write to Grandma','Fix the lamp','Donate old coats'].flatMap((n,i)=>Array.from({length:11},(_,j)=>({id:`x${i}_${j}`,n:n+(j?` (${j+1})`:''),s:j%3?'personal':'family',l:j%4?'Someday':undefined})))
+const tasksOf=tab=>TASKS[tab].concat(tab==='Anytime'&&$('many').value==='11'?MANY:[]).filter(t=>here(t.s))
+const FIRST=15
+const all=[...Object.values(TASKS).flat(),...MANY]
+const st={join:new Set(),lost:new Set(),free:['09:00','21:00'],widgets:['headsup','calendar','tasks'],calTab:'today',taskTab:'today',done:new Set(['plants']),hidden:new Set(),busy:new Set(),saving:new Set(),ok:new Map(),ai:new Set(['calendar','tasks','you@example.com'])}
 const mode=()=>$('state').value
 let popups=[]
 
-const tag=s=>`<span class="tag" style="--c:${SOURCES[s].c}">${esc(srcName(s))}</span>`
+// An invitation shows each calendar's own answer: "Family: yes"
+const tag=(s,a,list)=>`<span class="tag" style="--c:${SOURCES[s].c}">${esc(srcName(s))}${list?' · '+list:''}${a&&a[s]?': '+a[s]:''}</span>`
+// In 3 or more calendars: one line that counts the answers; the details window lists them all
+const tags=(l,a)=>{
+  if(l.length<3)return l.map(s=>tag(s,a)).join('')
+  const n=['yes','maybe','no','no answer'].map(w=>[l.filter(s=>a&&a[s]===w).length,w]).filter(x=>x[0])
+  return `<span class="tag many">${l.length} calendars${n.length?': '+n.map(x=>x.join(' ')).join(', '):''}</span>`}
 const popup=x=>popups.push(x)-1
 const lost=i=>st.lost.has(i)&&ACCOUNTS[i]&&!ACCOUNTS[i].gone
 const broken=s=>s.every(x=>lost(SOURCES[x].acc))
@@ -281,23 +304,30 @@ const PLUS='<button id="add"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h
 
 const eventRow=e=>{
   if(e.h)return `<div class="holiday">${e.h}</div>`
-  const seen=e.s.filter(s=>here(s)&&!st.hidden.has(s))
+  const seen=(e.all&&$('many').value==='11'?Object.keys(DINNER):e.s).filter(s=>SOURCES[s]&&here(s)&&!st.hidden.has(s))
   if(!seen.length)return ''
-  return `<div class="row ${broken(seen)?'broken':''}"><button class="open" data-pop="${popup({...e,s:seen})}"><span class="time">${e.t}</span><span class="title">${e.n}</span><span class="small">${seen.map(tag).join('')}${e.w?e.w:''}</span></button></div>`}
+  return `<div class="row ${broken(seen)?'broken':''} ${e.a&&seen.every(s=>e.a[s]==='no')?'declined':''}"><button class="open" data-pop="${popup({...e,s:seen})}"><span class="time">${e.t}</span><span class="title">${e.n}</span><span class="small">${tags(seen,e.a)}${e.w?e.w:''}</span></button></div>`}
+// While Google saves a check-off, a paw print takes the place of the checkbox
+const PAW='<svg class="one" viewBox="-9 -9 18 18" fill="#1d6f79"><ellipse cy="2.6" rx="4" ry="3.300"/><ellipse cx="-5" cy="-1.200" rx="1.500" ry="2"/><ellipse cx="-1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="1.900" cy="-4" rx="1.600" ry="2.200"/><ellipse cx="5" cy="-1.200" rx="1.500" ry="2"/></svg>'
 const taskRow=t=>{
   const done=st.done.has(t.id),off=broken([t.s]),late=t.late&&!done
-  return `<div class="row ${t.sub?'sub':''} ${done?'done':''} ${off?'broken':late?'late':''}"><button class="check" role="checkbox" aria-checked="${done}" aria-label="${t.n}" data-check="${t.id}" ${off?'disabled':''}><i>${done?'✓':''}</i></button><button class="open" data-pop="${popup({...t,task:1,s:[t.s]})}"><span class="title">${t.n}</span>${late?`<span class="small">${t.late}</span>`:''}${t.show?`<span class="small">${t.d}</span>`:''}${t.sub?'':`<span class="small">${tag(t.s)}</span>`}</button></div>`}
+  return `<div class="row ${t.sub?'sub':''} ${done?'done':''} ${off?'broken':late?'late':''}"><button class="check" role="checkbox" aria-checked="${done}" aria-label="${t.n}" data-check="${t.id}" ${off||st.saving.has(t.id)?'disabled':''}>${st.saving.has(t.id)?PAW:`<i>${done?'✓':''}</i>`}</button><button class="open" data-pop="${popup({...t,task:1,s:[t.s]})}"><span class="title">${t.n}</span>${late?`<span class="small">${t.late}</span>`:''}${t.show?`<span class="small">${t.d}</span>`:''}${t.sub?'':`<span class="small">${tag(t.s,0,t.l)}</span>`}</button></div>`}
 
+const askGoogle=what=>({html:`<div class="stop">Connect Google to see your ${what}.<button data-connect>Connect Google</button></div>`})
 const BODY={
   headsup(){
-    const stale=HINTS.some(h=>h.from.some(id=>st.done.has(id)))
-    return {cls:stale?'stale':'',html:HINTS.map(h=>`<p class="line">${h.text}</p>`).join('')+(stale?'<p class="warn">Something here has changed. Refresh the page for a new text.</p>':'')}},
+    if(mode()==='approved')return {html:'<p class="line">Heads-up needs your calendar or your tasks first.</p>'}
+    const hints=sample()?HINTS.filter(h=>!h.from.some(id=>st.done.has(id))):HINTS
+    const stale=hints.some(h=>h.from.some(id=>st.done.has(id)))
+    return {cls:stale?'stale':'',html:hints.map(h=>`<p class="line">${h.text}</p>`).join('')+(sample()?'<p class="small">Sample text</p>':'')+(stale?'<p class="warn">Something here has changed. Refresh the page for a new text.</p>':'')}},
   calendar(){
+    if(mode()==='approved')return askGoogle('calendar events')
     const days=EVENTS[st.calTab].map(([d,l])=>[d,l.map(eventRow).join('')]).filter(x=>x[1])
     return {html:tabs('cal',['today','upcoming'],st.calTab)+(days.map(([d,l])=>(d?`<div class="day">${d}</div>`:'')+l).join('')||'<p>nothing scheduled</p>'),
       extra:`<button class="icon ${st.hidden.size?'modified':''}" id="filter" aria-label="Choose calendars" title="Choose calendars"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.500V19l-4-2v-4.500z"/></svg></button>`}},
   tasks(){
-    return {html:tabs('task',['today','upcoming','Anytime'],st.taskTab)+TASKS[st.taskTab].filter(t=>here(t.s)).map(taskRow).join('')+(st.taskTab==='upcoming'?'<button class="later" id="later">4 tasks due at later dates</button>':'')}}}
+    if(mode()==='approved')return askGoogle('tasks')
+    return {html:tabs('task',['today','upcoming','Anytime'],st.taskTab)+tasksOf(st.taskTab).slice(0,FIRST).map(taskRow).join('')+(tasksOf(st.taskTab).length>FIRST?`<button class="later" id="more">${tasksOf(st.taskTab).length-FIRST} more tasks</button>`:'')+(st.taskTab==='upcoming'?'<button class="later" id="later">4 tasks due at later dates</button>':'')}}}
 
 const CAT=`<svg class="cat" viewBox="0 0 260 230" aria-hidden="true"><g stroke="#2e2a45" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">
 <path class="tail" d="M226 122c22-10 6-36 14-54 4-10 14-8 13 2" fill="none" stroke-width="15"/>
@@ -328,17 +358,19 @@ const draw=()=>{
   const m=mode(),shown=m==='empty'?[]:['headsup','calendar','tasks'].filter(w=>st.widgets.includes(w))
   $('app').className=($('size').value==='phone'?'phone ':'')+(m==='lost'?'lost':'')+(DOOR[m]?'out':'')
   $('page').inert=m==='lost'
-  $('content').innerHTML=DOOR[m]?`<main><div id="hello" class="paper door">${CAT}${DOOR[m]}</div></main>`:shown.length?`<main class="${shown.includes('headsup')?'':'bare'}">`+PLUS+shown.map(w=>{
+  const top=m==='waiting'?'<div class="topnote"><b>You’re looking at sample data.</b> Your account is waiting for approval: <b>23 hours</b> left. Contact the administrator at admin@example.com to be approved.</div>':''
+  $('admin').style.display=m==='waiting'?'none':''
+  $('content').innerHTML=top+(DOOR[m]?`<main><div id="hello" class="paper door">${CAT}${DOOR[m]}</div></main>`:shown.length?`<main class="${shown.includes('headsup')?'':'bare'}">`+PLUS+shown.map(w=>{
     const b=BODY[w](),load=st.busy.has(w)||m==='loading',fail=m==='failed'&&w==='calendar'
     const brk=w!=='headsup'?lostNote():''
     return `<section class="widget ${b.cls||''}${w==='headsup'?' paper':''}${load?' busy':''}" id="${w}">${w==='headsup'?CAT:''}<header><h2>${NAMES[w]}</h2>${load?pawPrints:st.ok.has(w)?loaded(w):''}${fail?'':b.extra||''}</header>${brk}${fail?'<div class="stop">Last update - 7:12<button data-retry>Refresh</button></div>':''}<div class="${fail?'old':''}">${b.html}</div></section>`}).join('')+'</main>'
-    :'<main class="bare">'+PLUS+'<div id="hello" class="paper" style="grid-column:1/-1">'+CAT+'<h2>No widget is connected yet</h2><p>Click Widgets to add the first one.</p></div></main>'
+    :'<main class="bare">'+PLUS+'<div id="hello" class="paper" style="grid-column:1/-1">'+CAT+'<h2>No widget is connected yet</h2><p>Click Widgets to add the first one.</p></div></main>')
   step()}
 
 const step=()=>{for(const a of document.getAnimations())if(/^paw\d/.test(a.animationName))a.startTime=0}
 const box=$('box')
 const show=(title,html,foot='')=>{box.innerHTML=`<header><h2>${title}</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">${html}</div>${foot}`;if(!box.open)box.showModal();box.focus();step()}
-const details=x=>show(x.n,`<dl><dt>When</dt><dd>${x.w||(x.task?(x.d?'Due '+x.d:'No due date'):x.t)}</dd><dt>${x.task?'Task list':'Calendar'}</dt><dd>${x.s.map(tag).join('')}</dd>${x.p?`<dt>Where</dt><dd>${x.p}</dd>`:''}<dt>Details</dt><dd>Made-up description for the mockup.</dd></dl><div class="acts">${x.ics?'<span class="small">This feed gives no page to open.</span><button class="quiet" style="opacity:.45" aria-disabled="true">Open</button>':`<button class="main" data-close>Open in Google ${x.task?'Tasks':'Calendar'}</button>`}</div>`)
+const details=x=>show(x.n,`<dl><dt>When</dt><dd>${x.w||(x.task?(x.d?'Due '+x.d:'No due date'):x.t)}</dd><dt>${x.task?'Task list':x.s.length>1?'Calendars':'Calendar'}</dt><dd class="${x.s.length>2?'list':''}">${x.s.map(s=>tag(s,x.a,x.l)).join('')}</dd>${x.p?`<dt>Where</dt><dd>${x.p}</dd>`:''}<dt>Details</dt><dd>Made-up description for the mockup.</dd></dl><div class="acts">${x.ics||sample()?`<span class="small">${x.ics?'This feed gives no page to open.':'This is sample data.'}</span><button class="quiet" style="opacity:.45" aria-disabled="true">Open</button>`:`<button class="main" data-close>Open in Google ${x.task?'Tasks':'Calendar'}</button>`}</div>`)
 const onPage=()=>mode()==='empty'?[]:st.widgets
 const SENT={calendar:'Sends titles, dates and calendar names.',tasks:'Sends titles and dates.'}
 const widgetsBox=()=>show('Widgets',Object.keys(NAMES).map(w=>`<section class="part"><div class="item"><span>${NAMES[w]}</span>${onPage().includes(w)?(w==='headsup'?'<button class="quiet" data-own>Settings</button>':'')+`<button class="quiet" data-remove="${w}">Remove</button>`:`<button class="main" data-add="${w}">Add</button>`}</div></section>`).join(''))
@@ -389,7 +421,15 @@ const connect=()=>{
     const i=ACCOUNTS.length,a={email:`new${i}@example.com`,label:''};SOURCES['new'+i]={acc:i,name:'Main calendar',c:'#b3a9cf'};ACCOUNTS.push(a)
     if(onPage().includes('headsup')&&atAccounts())show('May the AI read this account?',`<p class="small">${a.email} is now connected.</p>`+aiRow(a.email,a.email,'Used by Heads-up'),'<div class="acts"><button class="main" data-open="accounts">Done</button></div>')
     return i})}
-const flip=id=>{st.done.has(id)?st.done.delete(id):st.done.add(id);draw()}
+const flip=(...ids)=>{
+  for(const id of ids)st.saving.add(id)
+  const again=()=>{draw();if(box.open&&$('pages'))moreBox(st.page)}
+  again();setTimeout(()=>{for(const id of ids){st.saving.delete(id);st.done.has(id)?st.done.delete(id):st.done.add(id)}again()},900)}
+// The rest of a long tab: a window with pages, each as long as the screen allows
+const moreBox=page=>{
+  const l=tasksOf(st.taskTab).slice(FIRST),size=Math.max(3,Math.floor((innerHeight*.85-190)/72)),n=Math.ceil(l.length/size)
+  st.page=Math.min(page,n-1)
+  show(`${l.length} more tasks`,l.slice(st.page*size,(st.page+1)*size).map(taskRow).join(''),`<div class="acts" id="pages"><button class="quiet" data-page="${st.page-1}" ${st.page?'':'disabled'}>Previous</button><span class="small">Page ${st.page+1} of ${n}</span><button class="quiet" data-page="${st.page+1}" ${st.page<n-1?'':'disabled'}>Next</button></div>`)}
 
 $('settings').onclick=()=>show('Settings','<button class="item" data-open="ai"><span>AI usage</span></button><button class="item" data-open="accounts"><span>Connected accounts</span></button><button class="item" data-open="time"><span>Time and week</span></button>'+`<label class="item"><span>Help improve Plan-Scheme<span class="small">The admin may read your Heads-up texts and the titles and dates they came from. Kept for 1 year.</span></span><input type="checkbox" data-help ${st.help?'checked':''}></label><button class="item" data-out><span>Sign out everywhere</span></button>`)
 $('admin').onclick=()=>show('Admin panel','<p>3 accounts are waiting for approval. The panel gets its own design later.</p>')
@@ -409,7 +449,9 @@ $('content').onclick=e=>{
   else if(d.pop)details(popups[d.pop])
   else if(b.id==='add')widgetsBox()
   else if('retry' in d)load()
+  else if('connect' in d){$('state').value='normal';load()}
   else if(b.id==='filter')show('Calendars',ACCOUNTS.map((a,i)=>a.gone?'':calPart(i,a.email,a.label,s=>SOURCES[s].acc===i)).join('')+calPart('ics','ICS feeds','',s=>SOURCES[s].acc===undefined))
+  else if(b.id==='more')moreBox(0)
   else if(b.id==='later')show('Due at later dates',LATER.map(([n,d])=>`<div class="item"><span>${n}</span><span class="small">${d}</span></div>`).join(''))}
 box.onclick=e=>{
   if(e.target===box)return box.close()
@@ -417,6 +459,9 @@ box.onclick=e=>{
   const d=b.dataset
   if(d.leave)return leaveBox(+d.leave)
   if(d.left){ACCOUNTS[d.left].gone=true;draw();return accountsBox()}
+  if(d.page)return moreBox(+d.page)
+  if(d.check)return flip(d.check)
+  if(d.pop)return details(popups[d.pop])
   if('out' in d){box.close();$('state').value='signin';return draw()}
   if('own' in d)return ownBox()
   if('widgets' in d)return widgetsBox()
@@ -427,9 +472,8 @@ box.onclick=e=>{
   if(d.add==='headsup'&&!('agreed' in d)){if(mode()==='empty')st.ai.clear();return aiBox('What may the AI read?','<div class="acts"><button class="quiet" data-close>Cancel</button><button class="main" data-add="headsup" data-agreed>Add Heads-up</button></div>')}
   if(d.add){if(mode()==='empty'){st.widgets=[];$('state').value='normal'}st.widgets.push(d.add)}
   if(d.remove)st.widgets=st.widgets.filter(w=>w!==d.remove)
-  if(d.both)all.filter(t=>t.sub===d.both).forEach(t=>st.done.add(t.id))
-  if(d.both||d.only)st.done.add(d.both||d.only)
-  if('agreed' in d||'close' in d||d.both||d.only){box.close();draw()}
+  if(d.both||d.only){box.close();return flip(...(d.both?all.filter(t=>t.sub===d.both&&!st.done.has(t.id)).map(t=>t.id):[]),d.both||d.only)}
+  if('agreed' in d||'close' in d){box.close();draw()}
   else if(d.add||d.remove){draw();widgetsBox()}}
 box.onchange=e=>{
   const {cal,ai,label,free}=e.target.dataset,on=e.target.checked

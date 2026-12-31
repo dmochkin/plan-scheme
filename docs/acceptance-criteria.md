@@ -1,7 +1,7 @@
 # Acceptance criteria: Plan-Scheme
 
 How we know that each requirement in the [PRD](prd.md) works.
-285 tests, each named after its requirement: R-14.2 is the second test of R-14. Tests about time use
+307 tests, each named after its requirement: R-14.2 is the second test of R-14. Tests about time use
 a fake clock, and tests about sources and the AI use fake ones, unless a test says otherwise.
 
 ## Sign-in, roles and new accounts
@@ -127,6 +127,16 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-56.4 Given a newly approved user, then no sample data shows any more.
 - R-56.5 Given a waiting person, when they check off a sample task, then it is crossed out, stays on
   screen and can be undone, and still shows that way after a refresh.
+- R-56.7 Given sample data, when a day passes, then the sample dated "tomorrow" is still dated tomorrow.
+- R-56.8 Given a sample event, when a waiting person opens its popup and clicks the button, then it says "This is
+  sample data" and nothing opens.
+- R-56.9 Given a sample hint about a sample task, when the person checks that task off, then the hint is gone and no
+  warning shows; when they undo it, then the hint is back.
+- R-56.10 Given a waiting person with all three widgets, when an admin approves them, then the widgets stay, the
+  samples are gone, and the calendar and tasks widgets show "Connect Google"; Google asks for access only
+  after they press it.
+- R-56.11 Given a waiting person who picked an ICS feed, then its events show with the feed's own tag, next to
+  events whose tags start with "Sample".
 
 ### R-29 Waiting list
 - R-29.1 Given waiting accounts in the database, when an admin opens the panel, then all of them are
@@ -277,6 +287,22 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-58.9 Given the same holiday name on two different days, then it shows on both days.
 - R-58.5 Given an event called "Thanksgiving dinner", then it is a normal event with its tag.
 
+### R-64 Invitations
+- R-64.1 Given an invitation accepted in "Family" and declined in "Personal", then it shows once, tagged
+  "Family: yes" and "Personal: no".
+- R-64.2 Given an invitation answered with maybe, and one not answered, then their tags say "maybe" and "no
+  answer".
+- R-64.3 Given an event without guests, then its tag shows no answer.
+- R-64.4 Given an invitation declined in every calendar it is in, then it shows, paler; given one accepted in
+  one of them, then it looks normal.
+- R-64.5 Given a working location, a birthday, focus time and "out of office" in Google, then all but the
+  working location show.
+- R-64.6 Given an invitation in 11 calendars with 8 yes, 1 maybe and 2 not answered, then the widget shows "11
+  calendars: 8 yes, 1 maybe, 2 no answer" in place of the tags, and the popup lists all 11 with their
+  tags and answers; given an event without guests in 11 calendars, then the line says "11 calendars".
+- R-64.7 Given an event in 3 calendars, then it shows the line; when the user hides one of them, then it shows
+  the two tags again.
+
 ### R-51 Choosing calendars
 - R-51.1 Given an account with three calendars, when the user hides one, then its events are gone and
   the filter button has its modified look.
@@ -297,6 +323,10 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-10.3 Given a feed one user picked, then it does not show for users who did not pick it.
 - R-10.4 Given an address that is not a working ICS feed, when an admin adds it, then it is refused
   with the reason.
+- R-10.5 Given a feed address inside the home network, or one that redirects there, then it is refused and
+  nothing at that address is contacted.
+- R-10.6 Given two people who picked the same feed, when both refresh at the same moment, then the feed is
+  downloaded once and both see its events.
 
 ### R-11 Telling sources apart
 - R-11.1 Given events from several calendars and feeds, then each shows its source's tag (checked by
@@ -321,6 +351,12 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-14.6 Given 4 tasks due after next week, then "upcoming" has a row "4 tasks due at later dates",
   and clicking it opens a popup that lists them with their dates.
 - R-14.7 Given no tasks due after next week, then the row is not there.
+- R-14.8 Given two overdue tasks and two due today, then the longest overdue is on top, and those due today
+  follow in Google's order; when one is checked off, then it stays in its place.
+- R-14.9 Given 80 tasks in a tab, then it shows 15 and a row "65 more tasks"; clicking it opens a popup with the
+  rest in pages that fit the screen, where tasks can be checked off. Given 15 tasks, then there is no row.
+- R-14.10 Given a task in the main list of "Personal" and one in its list "Errands", then their tags are
+  "Personal" and "Personal · Errands".
 
 ### R-59 Subtasks
 - R-59.1 Given a main task with two subtasks without due dates, then they show indented under it,
@@ -331,6 +367,9 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-59.4 Given a main task with 2 open subtasks, when the user checks it off, then they are asked "2
   subtasks are still open. Complete them too?" before anything is saved.
 - R-59.5 Given a main task whose subtasks are all done, when it is checked off, then nothing is asked.
+- R-59.6 Given a main task with 2 open subtasks, when the user completes all and Google can't be reached after
+  the first subtask is saved, then that one stays crossed out, the other subtask and the main task are open, and
+  a notice names both.
 
 ### R-60 Repeating tasks
 - R-60.1 Given a task that repeats every Tuesday, then only the current one shows.
@@ -346,6 +385,7 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-52.3 Given a task checked off yesterday, when the page loads after midnight, then it is gone.
 - R-52.4 Given a task completed in Google, when the app next loads, then it is crossed out until the
   day ends.
+- R-52.5 Given a task assigned to the user in Google Docs, then it shows like any other task.
 
 ### R-17 Saving
 - R-17.1 Given Google can't be reached, when the user checks a task off, then the task stays active
@@ -356,6 +396,9 @@ The tests use a waiting time of 24 hours unless they say otherwise.
   task is crossed out, as in Google.
 - R-17.5 Given a task deleted in Google since the last load, when the user checks it off, then it
   disappears from the page and a notice says why.
+- R-17.6 Given a check-off that Google has not answered yet, then a paw print shows in place of the checkbox
+  and the task is not crossed out.
+- R-17.7 Given Google does not answer within 10 seconds, then the task is open again and the notice names it.
 
 ### R-53 Forgotten tasks
 - R-53.1 Given an "Anytime" task last changed 7 days ago, then it is not marked; at 8 days it has a
@@ -587,6 +630,8 @@ The tests use a waiting time of 24 hours unless they say otherwise.
 - R-33.4 Given a task finished yesterday, when the clean-up runs, then it is deleted and yesterday's
   count of finished tasks includes it.
 - R-33.5 Given an event with attendees, then the attendee list is not in the database.
+- R-33.6 Given two tasks checked off in Plan-Scheme, one finished in Google and one undone, when the day ends, then
+  the saved number for that day is 3 and the tasks are deleted.
 
 ### R-34 Time zone
 - R-34.1 Given a first sign-in from a browser in Vancouver, then an event at 15:00 Toronto time shows

@@ -101,7 +101,9 @@ numbers are not in order. The dropped ones are listed at the end of this section
   widget it adds shows sample data, with no connection to Google: sample events, sample tasks,
   or a ready-made Heads-up text that costs no AI money. The page explains why it shows sample
   data. Sample tasks can be checked off and undone; they stay on screen, crossed out, for as
-  long as the account lasts. Sample data is always clearly labelled. It can show next to ICS
+  long as the account lasts. Sample data is always clearly labelled: every tag
+  starts with "Sample". Its dates count from today. After approval the widgets stay, the samples are
+  gone, and the calendar and tasks widgets show a "Connect Google" button. It can show next to ICS
   feeds the person picks. Until Google has verified the app, only approved accounts can connect
   real calendars and tasks, because of Google's limit of 100 (R-31). After that, a
   waiting_approval account can connect its own calendars and tasks too, but no other accounts; a
@@ -109,7 +111,8 @@ numbers are not in order. The dropped ones are listed at the end of this section
 
 ### Google access and connected accounts
 - R-04: The first sign-in asks only for name and email. Access to calendars and tasks is asked
-  for when a user who may connect (R-56) adds their first calendar or tasks widget, and none of
+  for when a user who may connect (R-56) adds their first calendar or tasks widget, or presses "Connect
+  Google" in one they added while waiting for approval, and none of
   that data is stored before it. Calendar access is read-only. Tasks access is full, because
   Google has no permission for only completing tasks; the app uses it only to check tasks off
   and to undo that. A user who refuses sees only ICS feeds, and can grant access later in
@@ -177,13 +180,20 @@ numbers are not in order. The dropped ones are listed at the end of this section
   one is part of a double name such as "Boxing Day / Christmas Holiday", or when a small table of
   other spellings says so. The shortest name shows. No AI is used. An event a person added
   themselves, such as "Thanksgiving" or "Friendsmas", is a normal event and always shows.
+- R-64: An invitation shows, next to each calendar's tag, the answer given there: "Family: yes",
+  "Personal: no", "maybe" or "no answer". Declined invitations stay on the page; an event that every
+  calendar shown for it declined is paler. An event without guests shows no answer. An
+  event in 3 or more calendars shows one line instead of the tags, such as "11 calendars: 8 yes, 1
+  maybe, 2 no answer"; the popup (R-50) lists them all. Calendars the user hid don't count. Google's "working
+  location" entries do not show; birthdays, focus time and "out of office" do.
 - R-51: For each connected account, the user chooses which of its calendars show, with a filter
   button in the style of Word and Excel (a funnel). While any calendar is hidden, the button has
   a clearly different "modified" look. A calendar added later shows by itself. After a failed load
   the button is hidden until the calendar loads again. The filter lists the calendars per account;
   with more than 5 accounts, each starts as one line that opens.
 - R-10: Only admins add and remove ICS feeds, and can mark a feed as holidays (R-58). Each user
-  picks the feeds they want.
+  picks the feeds they want. A feed is loaded once for everyone who picked it. Addresses inside the
+  home network are refused.
 - R-11: Each calendar or feed is visually tagged so sources are easy to tell apart. The
   tag of an account's main calendar is the account's label; its other calendars add their name:
   "Family · Kids".
@@ -194,16 +204,22 @@ numbers are not in order. The dropped ones are listed at the end of this section
   same period as R-09) and "Anytime" (no due date). An overdue task has a yellow background and
   the word "overdue", from the day after its due date and at any age. When tasks are due after the
   upcoming period, "upcoming" has a row such as "4 tasks due at later dates"; clicking it opens
-  a popup with the list.
+  a popup with the list. Overdue and forgotten tasks come first, then Google's order. A tag shows the
+  account's label, with the list's name for all but the main list: "Personal · Errands". A tab shows
+  its first 15 tasks and a row such as "65 more tasks" that opens the rest in a popup with pages.
 - R-59: Subtasks show indented under their main task, each with its own checkbox. A subtask with
   its own due date shows in the tab for that date, with the main task's name in small text.
   Checking off a main task with open subtasks asks first whether to complete them too.
+  The main task is saved last. If saving stops halfway, the tasks already saved stay done, and a notice
+  names the ones still open.
 - R-60: Of a repeating task only the current one shows. Checking it off completes only that one,
   and the next shows when Google provides it. A missed one is overdue like any other task.
 - R-52: A user can check off tasks from their own and their connected accounts. A checked-off
   task is crossed out and stays on screen until the day ends; until then the user can undo it. A
-  task completed in Google shows the same way after the next load.
-- R-17: A check-off is saved to Google first, then to the database. If Google can't be reached,
+  task completed in Google shows the same way after the next load. Tasks assigned to the user in Google
+  Docs or Chat show too.
+- R-17: A check-off is saved to Google first, then to the database; until then a paw print takes the
+  place of the checkbox. If Google can't be reached or doesn't answer within 10 seconds,
   the task stays active and a small notice says so and names the task. If an account's
   connection is lost, its tasks cannot be checked off.
 - R-53: Forgotten tasks: in the "Anytime" tab, an open task not changed for more than 1 week,
@@ -360,7 +376,7 @@ subscribed users), R-42 (public demo, replaced by R-55 and R-56) and R-44 (cross
 events).
 
 ## Acceptance criteria
-Every requirement has tests that say when it works, 285 in total. They are in
+Every requirement has tests that say when it works, 307 in total. They are in
 [acceptance-criteria.md](acceptance-criteria.md).
 
 ## Later (not in this release)
@@ -388,7 +404,7 @@ Each is designed and approved on its own later.
 ## Success measures
 Each is measured as written; numbers come from the browser, where the user sees the page.
 - Used daily, for more than 5–10 seconds per visit: time the page is visible.
-- 1–2 tasks completed a day, on days with tasks: compared with a survey taken before use.
+- 1–2 tasks completed a day, on days with tasks, in Plan-Scheme or in Google: compared with a survey taken before use.
 - Page shows its saved data in under 2 seconds.
 - Zero wrong or missing events: weekly survey filled in by the user, reminded by email (R-43),
   checking the page against the calendars.
