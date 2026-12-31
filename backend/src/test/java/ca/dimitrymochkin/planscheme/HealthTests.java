@@ -28,8 +28,12 @@ class HealthTests {
   }
 
   @Test
-  void healthHasNoSeparateProbeEndpoints() throws Exception {
+  void healthHasNoLivenessEndpoint() throws Exception {
     mockMvc.perform(get("/health/liveness")).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void healthHasNoReadinessEndpoint() throws Exception {
     mockMvc.perform(get("/health/readiness")).andExpect(status().isNotFound());
   }
 }

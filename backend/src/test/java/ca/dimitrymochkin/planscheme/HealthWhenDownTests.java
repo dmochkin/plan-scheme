@@ -35,9 +35,8 @@ class HealthWhenDownTests {
 
   @Autowired private MockMvc mockMvc;
 
-  // Nothing in the app can report DOWN yet. This pins the answer for an indicator that will.
   @Test
-  void futureFailingIndicatorMakesHealthAnswerDownWithStatus503() throws Exception {
+  void failingHealthIndicatorMakesHealthAnswerDownWithStatus503() throws Exception {
     mockMvc
         .perform(get("/health"))
         .andExpect(status().isServiceUnavailable())
