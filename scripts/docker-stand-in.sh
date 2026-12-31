@@ -10,6 +10,7 @@ case "$*" in
   info | *" info") exit "${STAND_IN_INFO_STATUS:-0}" ;;
   *"if [ -e "*) echo "${STAND_IN_HOME_VISIBILITY:-hidden}" ;;
   *" stat --format=%g "*) echo 999 ;;
+  "image inspect "*) exit "${STAND_IN_IMAGE_INSPECT_STATUS:-0}" ;;
   "build "*) exit "${STAND_IN_BUILD_STATUS:-0}" ;;
   "image rm "*) exit "${STAND_IN_IMAGE_REMOVAL_STATUS:-0}" ;;
   *" down --rmi local --remove-orphans") exit "${STAND_IN_DOWN_STATUS:-0}" ;;

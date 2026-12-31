@@ -50,8 +50,31 @@ clean_up() {
 }
 trap clean_up EXIT
 
+# The images that the Dockerfile builds on, with its ARG values filled in.
+base_images() {
+  awk '
+    function expand(text,    name) {
+      for (name in value) gsub("[$][{]" name "[}]", value[name], text)
+      return text
+    }
+    $1 == "ARG" && split($2, arg, "=") == 2 { value[arg[1]] = expand(arg[2]) }
+    $1 == "FROM" {
+      image = expand($2)
+      if (!(image in stage)) print image
+      if ($3 == "AS") stage[$4] = 1
+    }
+  ' Dockerfile
+}
+
 echo "Scripts: tests of the guards"
 node scripts/guard-tests.mjs
+
+# For an image that is not there yet, "docker build" asks the registry for access from inside this
+# container, which has no CA certificates. "docker pull" leaves that to the Docker daemon.
+images=$(base_images)
+for image in $images; do
+  docker image inspect "$image" >/dev/null 2>&1 || docker pull --quiet "$image"
+done
 
 echo "Page: code style, TypeScript check and tests"
 docker build --quiet --target page-checks --tag "$page_checks_image" .

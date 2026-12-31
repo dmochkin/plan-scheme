@@ -333,6 +333,20 @@ test("a failed smoke test shows the logs, cleans up and still fails", () => {
 	assert.match(run.calls, /^image rm --force /m);
 });
 
+// A build cannot fetch a missing base image from inside the test container (no CA certificates),
+// so the Docker daemon must have pulled each one before the first build.
+test("missing base images are pulled before the first build", () => {
+	const run = runScript("scripts/test-in-vm.sh", {
+		...asTestRunner,
+		STAND_IN_IMAGE_INSPECT_STATUS: "1",
+	});
+
+	const beforeBuild = run.calls.split(/^build /m)[0];
+	assert.match(beforeBuild, /^pull --quiet node:[\w.-]+$/m);
+	assert.match(beforeBuild, /^pull --quiet eclipse-temurin:[\w.]+-jdk-\w+$/m);
+	assert.match(beforeBuild, /^pull --quiet eclipse-temurin:[\w.]+-jre-\w+$/m);
+});
+
 // Stopping early must not leave images behind.
 test("a run that fails before the smoke test still removes its images", () => {
 	const run = runScript("scripts/test-in-vm.sh", {
