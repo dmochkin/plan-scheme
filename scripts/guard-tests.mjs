@@ -145,7 +145,7 @@ test("the home folder probe runs as root", () => {
 	assert.ok(run.probeCall.includes("--user 0 "));
 });
 
-// Containers run as a normal user unless the job needs root, and this one does not.
+// This container only reads the socket's group, so it gets no root rights to misuse.
 test("the container that reads the socket's group runs as a normal user", () => {
 	const run = runScript("scripts/check.sh");
 

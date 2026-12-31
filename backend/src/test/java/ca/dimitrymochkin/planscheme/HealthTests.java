@@ -26,7 +26,7 @@ class HealthTests {
 
   @Autowired private MockMvc mockMvc;
 
-  // A running app answers UP with 200, the Spring Boot convention that the design follows.
+  // Kubernetes and monitoring tools go by the status code, so a running app must answer 200.
   @Test
   void healthAnswersUpWithStatus200() throws Exception {
     mockMvc
@@ -41,7 +41,7 @@ class HealthTests {
     mockMvc.perform(get("/health/liveness")).andExpect(status().isNotFound());
   }
 
-  // No readiness group either, for the same reason: /health is the one check.
+  // No readiness group either, which would show up in the /health answer too.
   @Test
   void healthHasNoReadinessEndpoint() throws Exception {
     mockMvc.perform(get("/health/readiness")).andExpect(status().isNotFound());
@@ -62,7 +62,7 @@ class HealthTests {
 
     @Autowired private MockMvc mockMvc;
 
-    // A failed check answers DOWN with 503, as the design states.
+    // A status of 200 would hide a failed check from tools that go by the status code alone.
     // The app has no check that can fail yet, so the test adds one.
     @Test
     void failingHealthIndicatorMakesHealthAnswerDownWithStatus503() throws Exception {
