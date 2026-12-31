@@ -31,7 +31,8 @@ stop_if_test_vm_sees_home_folder() {
   local print_visibility='if [ -e "$1" ]; then echo visible; else echo hidden; fi'
   local home_folder_visibility
 
-  home_folder_visibility=$("${docker_for_tests[@]}" run --rm \
+  # As root: a folder that a normal user may not look into would otherwise pass as hidden.
+  home_folder_visibility=$("${docker_for_tests[@]}" run --rm --user 0 \
     --volume "/:$vm_root_in_container:ro" \
     "$home_folder_probe_image" \
     sh -c "$print_visibility" sh "$home_folder_in_container")

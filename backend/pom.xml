@@ -6,7 +6,7 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.2.1</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath/>
 	</parent>
 	<groupId>ca.dimitrymochkin</groupId>
 	<artifactId>plan-scheme</artifactId>
@@ -98,7 +98,7 @@
 					<java>
 						<googleJavaFormat>
 							<version>${google-java-format.version}</version>
-							<!-- Formatting only: the check must not rewrite code. -->
+							<!-- Turns off changes beyond layout, such as removing redundant semicolons. -->
 							<cleanup>false</cleanup>
 						</googleJavaFormat>
 					</java>

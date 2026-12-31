@@ -13,12 +13,14 @@ class TestcontainersConfiguration {
   @Bean
   @ServiceConnection
   PostgreSQLContainer postgresContainer() {
-    return new PostgreSQLContainer(DockerImageName.parse(postgresImage()));
+    String image = postgresImage();
+    DockerImageName imageName = DockerImageName.parse(image);
+    return new PostgreSQLContainer(imageName);
   }
 
   // scripts/check.sh passes on the image that compose.yaml pins.
   private static String postgresImage() {
-    return Objects.requireNonNull(
-        System.getenv("POSTGRES_IMAGE"), "POSTGRES_IMAGE is not set; run scripts/check.sh");
+    String image = System.getenv("POSTGRES_IMAGE");
+    return Objects.requireNonNull(image, "POSTGRES_IMAGE is not set; run scripts/check.sh");
   }
 }

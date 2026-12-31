@@ -6,5 +6,5 @@ it("shows an empty page", () => {
 	render(<App />);
 
 	const mainArea = screen.getByRole("main");
-	expect(mainArea.childElementCount).toBe(0);
+	expect(mainArea.innerHTML).toBe("");
 });
