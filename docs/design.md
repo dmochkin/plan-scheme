@@ -142,6 +142,8 @@ row that it can't change afterwards.
 `{"status":"UP"}` with status 200, or `{"status":"DOWN"}` with status 503. Chosen on 2026-12-31: a
 standard convention is used before a personal choice. The address stays `/health` rather than
 Spring's default `/actuator/health`, chosen on 2026-12-31: apps in any language can offer it.
+Liveness and readiness have no separate addresses, unlike Spring's usual split: one copy of the app
+runs, so there is nowhere else to send visitors. Revisit this if several copies ever run.
 
 **The app refuses to start,** and the log says why, when:
 - a setting has an impossible value;

@@ -16,3 +16,7 @@
 !scripts/guard-tests.mjs
 # Files that macOS adds to folders, also inside the listed ones.
 **/.DS_Store
+
+**/.env*
+**/*.pem
+**/*.key
