@@ -7,7 +7,21 @@ hints about what is easy to overlook.
 
 *A mockup with made-up events and tasks.*
 
-**Status:** in design. There is no app to run yet; the design is written first, module by module.
+**Status:** being built. The app starts and serves an empty page; the design is written module by module.
+
+## Run it
+You need Docker. In the project folder:
+
+```bash
+docker compose up --build
+```
+
+The page is then at http://127.0.0.1:8080, the health check at http://127.0.0.1:8080/health, and
+Postgres on port 5432. This is development mode, for your own computer only.
+
+To run the tests and code style checks, use `bash scripts/check.sh`. It needs a separate
+[Colima](https://github.com/abiosoft/colima) virtual machine for the tests, created once with
+`colima start tests --cpus 4 --memory 4 --vz-rosetta --mount none --activate=false`.
 
 ## Why
 Calendars and tasks live in different apps and accounts, so events get missed and tasks slip.

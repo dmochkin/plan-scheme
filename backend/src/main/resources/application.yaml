@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: plan-scheme
+  jpa:
+    hibernate:
+      # Flyway alone changes tables; Hibernate only checks that they match the code.
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      # Puts the health check at /health instead of /actuator/health.
+      base-path: /
+  endpoint:
+    health:
+      probes:
+        enabled: false
+  health:
+    # /health only says that the app runs. Kubernetes restarts the app when it fails, and a
+    # restart does not repair an unreachable database.
+    defaults:
+      enabled: false
+    ping:
+      enabled: true

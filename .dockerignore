@@ -1,0 +1,14 @@
+# Everything is left out except what a build needs, so a new file gets into an image only when
+# it is listed here.
+**
+!backend/.mvn
+!backend/mvnw
+!backend/pom.xml
+!backend/src
+!frontend/biome.json
+!frontend/index.html
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/src
+!frontend/tsconfig.json
+!frontend/vite.config.ts

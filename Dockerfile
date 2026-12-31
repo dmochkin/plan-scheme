@@ -1,0 +1,42 @@
+# One build turns the page (frontend/) and the Java app (backend/) into one image.
+# The "checks" stages are what scripts/check.sh runs; the last stage is the app.
+
+FROM node:26.15.1-trixie-slim AS page-dependencies
+WORKDIR /page
+RUN chown node:node /page
+USER node
+COPY --chown=node:node frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+FROM page-dependencies AS page-checks
+COPY --chown=node:node frontend/ ./
+CMD ["npm", "run", "check"]
+
+FROM page-dependencies AS page-build
+COPY --chown=node:node frontend/ ./
+RUN npm run build
+
+FROM eclipse-temurin:25.0.5.1_2-jdk-resolute AS java-checks
+WORKDIR /app
+# The folders exist before the tests run so that the non-root user can write into them. A new
+# volume mounted on .m2 takes over its owner.
+RUN mkdir /home/ubuntu/.m2 && chown ubuntu:ubuntu /app /home/ubuntu/.m2
+USER ubuntu
+COPY --chown=ubuntu:ubuntu backend/ ./
+CMD ["./mvnw", "--batch-mode", "spotless:check", "verify"]
+
+FROM eclipse-temurin:25.0.5.1_2-jdk-resolute AS app-build
+WORKDIR /app
+COPY backend/mvnw backend/pom.xml ./
+COPY backend/.mvn .mvn
+COPY backend/src src
+COPY --from=page-build /page/dist src/main/resources/static
+# The tests need Docker, so they run in the java-checks stage instead.
+RUN --mount=type=cache,target=/root/.m2 ./mvnw --batch-mode package -Dmaven.test.skip=true
+
+FROM eclipse-temurin:25.0.5.1_2-jre-resolute
+RUN useradd --system app
+COPY --from=app-build /app/target/*.jar /app/app.jar
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

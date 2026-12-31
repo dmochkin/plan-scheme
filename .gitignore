@@ -12,3 +12,7 @@ docs/runbook.md
 .claude/settings.local.json
 # macOS
 .DS_Store
+# Build results and installed packages.
+frontend/node_modules/
+frontend/dist/
+backend/target/

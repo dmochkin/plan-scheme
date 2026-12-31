@@ -1,0 +1,42 @@
+package ca.dimitrymochkin.planscheme;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.json.JsonCompareMode;
+import org.springframework.test.web.servlet.MockMvc;
+
+@Import({TestcontainersConfiguration.class, HealthWhenDownTests.FailingPart.class})
+@SpringBootTest
+@AutoConfigureMockMvc
+class HealthWhenDownTests {
+
+  @TestConfiguration(proxyBeanMethods = false)
+  static class FailingPart {
+
+    @Bean
+    HealthIndicator failingHealthIndicator() {
+      return () -> Health.down().build();
+    }
+  }
+
+  @Autowired private MockMvc mockMvc;
+
+  @Test
+  void healthAnswersDownWithStatus503() throws Exception {
+    mockMvc
+        .perform(get("/health"))
+        .andExpect(status().isServiceUnavailable())
+        .andExpect(content().json("{\"status\":\"DOWN\"}", JsonCompareMode.STRICT));
+  }
+}
