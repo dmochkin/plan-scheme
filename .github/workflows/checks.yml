@@ -1,9 +1,8 @@
 # Runs the secret scan and scripts/check.sh again on every pull request, so skipping the
 # local pre-commit hook gains nothing. Branch protection on main should require this check.
 #
-# Add the steps that install the project's language and tools before "Tests and lint"
-# (scripts/check.sh fails on purpose until the project sets it up). Agents need the user's
-# yes to change this file.
+# scripts/check.sh runs everything in Docker, which the runner already has, so nothing is installed
+# here. Agents need the user's yes to change this file.
 # No third-party actions: the code is fetched with plain git, so nothing outside this file runs.
 name: Checks
 

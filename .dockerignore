@@ -1,0 +1,22 @@
+# Everything is left out except the paths listed below. A listed folder, such as backend/src or
+# frontend/src, goes in whole, with any file that is put there.
+**
+!backend/.mvn
+!backend/mvnw
+!backend/pom.xml
+!backend/src
+!frontend/biome.json
+!frontend/index.html
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/src
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!scripts/smoke-test.mjs
+!scripts/guard-tests.mjs
+# Files that macOS adds to folders, also inside the listed ones.
+**/.DS_Store
+
+**/.env*
+**/*.pem
+**/*.key

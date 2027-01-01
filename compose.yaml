@@ -1,0 +1,33 @@
+# Development mode on this computer. The password is for the made-up development data only.
+services:
+  app:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/plan_scheme
+      SPRING_DATASOURCE_USERNAME: plan_scheme
+      SPRING_DATASOURCE_PASSWORD: dev-only
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:17.9-trixie
+    environment:
+      POSTGRES_DB: plan_scheme
+      POSTGRES_USER: plan_scheme
+      POSTGRES_PASSWORD: dev-only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: while Postgres sets itself up, it already answers on its local socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U plan_scheme -d plan_scheme"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  database-data:
